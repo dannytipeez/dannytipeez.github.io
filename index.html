@@ -3,130 +3,326 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Njeru Kariuki • Hacker Portfolio</title>
+    <title>Daniel Njeru Kariuki | Software Engineer</title>
+    <meta
+      name="description"
+      content="Software engineer portfolio for Daniel Njeru Kariuki focusing on backend systems, full-stack products, AI/ML, and modern web engineering."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="site-shell">
+      <div class="grid-overlay"></div>
       <div class="scanline"></div>
+
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark">NK</span>
+          <span class="brand-mark">DN</span>
           <div>
-            <p class="brand-name">Njeru Kariuki</p>
-            <p class="brand-role">Frontend Architect</p>
+            <p class="brand-name">Daniel Njeru Kariuki</p>
+            <p class="brand-role">Software Engineer</p>
           </div>
         </div>
 
         <button class="nav-toggle" aria-label="Toggle menu">
-          <span></span><span></span><span></span>
+          <span></span>
+          <span></span>
+          <span></span>
         </button>
 
         <nav class="nav-menu">
           <a href="#home">Home</a>
           <a href="#about">About</a>
-          <a href="#work">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
           <a href="#contact">Contact</a>
         </nav>
+
+        <div class="system-time">
+          <span>UTC</span>
+          <strong id="live-time">00:00:00</strong>
+        </div>
       </header>
 
       <main>
         <section class="hero" id="home">
-          <div class="hero-copy">
-            <span class="eyebrow">SYSTEM ONLINE</span>
-            <h1>Hi, I’m <span>Njeru</span></h1>
-            <p class="hero-text">I build terminal-inspired web experiences with high-speed motion, neon visuals, and hacker energy.</p>
-            <div class="typing-line">
-              <span>Crafting</span>
+          <div class="hero-copy reveal">
+            <p class="eyebrow">SYSTEM READY // BUILD MODE</p>
+            <h1>Daniel Njeru Kariuki</h1>
+            <div class="role-stack">
+              <span>Software Engineer</span>
               <span class="typing-text"></span>
               <span class="cursor">█</span>
             </div>
+            <p class="hero-text">
+              I am a Software Engineer with a background in Mathematics and Computer Science,
+              passionate about building scalable software systems, intelligent applications,
+              and products that solve real-world problems.
+            </p>
+
             <div class="hero-actions">
-              <a class="button button-primary" href="#contact">Launch Project</a>
-              <a class="button button-secondary" href="#work">View Ops</a>
+              <a class="button button-primary" href="#contact">Let’s build</a>
+              <a class="button button-secondary" href="#projects">View work</a>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric-box tilt-card">
+                <strong>8+</strong>
+                <span>Domains</span>
+              </div>
+              <div class="metric-box tilt-card">
+                <strong>AI</strong>
+                <span>RAG + Agents</span>
+              </div>
+              <div class="metric-box tilt-card">
+                <strong>100%</strong>
+                <span>Product mindset</span>
+              </div>
             </div>
           </div>
-          <div class="hero-panel">
-            <div class="glass-card hero-card">
-              <div class="hero-card-grid">
-                <div><span class="tag">TRACK</span><strong>0xA2</strong></div>
-                <div><span class="tag">STATUS</span><strong>ACTIVE</strong></div>
-                <div><span class="tag">LATENCY</span><strong>23ms</strong></div>
+
+          <div class="hero-visual reveal parallax-scene">
+            <div class="orb orb-one parallax-layer" data-depth="18"></div>
+            <div class="orb orb-two parallax-layer" data-depth="28"></div>
+            <div class="console-card tilt-card">
+              <div class="console-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
               </div>
-              <p>Neon UI systems, data visual layers, and motion-driven interfaces for digital products.</p>
+              <div class="console-body">
+                <p class="status-line">$ profile.status</p>
+                <div class="code-block">
+                  <span>role: Software Engineer</span>
+                  <span>focus: Backend + Full-Stack + AI</span>
+                  <span>stack: Python, Django, React, Node, Kotlin</span>
+                  <span>status: Building impactful products</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="section about reveal" id="about">
           <div class="section-head">
-            <span class="eyebrow">WHO I AM</span>
-            <h2>Pixel-perfect code with a hacker aesthetic.</h2>
+            <p class="eyebrow">ABOUT</p>
+            <h2>Engineering systems that serve people and business.</h2>
           </div>
+
           <div class="about-grid">
-            <div class="glass-card info-card">
-              <p>I fuse UI craftsmanship with system-level detail. My work uses bold color contrast, motion cues, and a clean terminal-inspired layout.</p>
-              <ul>
-                <li>Responsive frontend systems</li>
-                <li>Animated interactions</li>
-                <li>Accessible dark experiences</li>
-              </ul>
+            <div class="glass-card info-card tilt-card">
+              <p>
+                My experience spans the entire software development lifecycle, from product design and UI/UX,
+                to backend architecture, APIs, databases, cloud deployment, and frontend development. I enjoy
+                taking complex problems, breaking them down into structured systems, and turning ideas into
+                reliable, user-friendly software.
+              </p>
+              <p>
+                I am especially interested in backend engineering, distributed systems, artificial intelligence,
+                and building technology-driven products that create practical value.
+              </p>
             </div>
-            <div class="glass-card terminal-card">
+
+            <div class="glass-card terminal-card tilt-card">
               <div class="terminal-header">
                 <span class="dot red"></span>
                 <span class="dot yellow"></span>
                 <span class="dot green"></span>
               </div>
-              <pre><code>$ npm run deploy
-> build: success
-> 3 new interfaces live
-> memory usage 42%</code></pre>
+              <pre><code>$ what_i_do
+- Backend Engineering
+- Full-Stack Development
+- Mobile Development
+- AI / ML Product Work
+- System Architecture
+- Cloud & DevOps</code></pre>
             </div>
           </div>
         </section>
 
-        <section class="section projects reveal" id="work">
+        <section class="section experience reveal" id="experience">
           <div class="section-head">
-            <span class="eyebrow">OPS</span>
-            <h2>Live deployments and interface builds.</h2>
+            <p class="eyebrow">EXPERIENCE</p>
+            <h2>Building across product, data, systems, and AI.</h2>
           </div>
+
+          <div class="timeline">
+            <article class="timeline-item tilt-card">
+              <div class="timeline-year">2023 — Present</div>
+              <div class="timeline-content">
+                <h3>Software Engineer</h3>
+                <p>
+                  Designing backend systems, APIs, databases, and data-heavy applications while collaborating on
+                  product and UI decisions to solve real business challenges.
+                </p>
+              </div>
+            </article>
+
+            <article class="timeline-item tilt-card">
+              <div class="timeline-year">2021 — 2023</div>
+              <div class="timeline-content">
+                <h3>Full-Stack & Product Engineer</h3>
+                <p>
+                  Built system features across marketplace, productivity, customer support, and management platforms,
+                  combining usability, architecture, and deployment strategy.
+                </p>
+              </div>
+            </article>
+
+            <article class="timeline-item tilt-card">
+              <div class="timeline-year">Focus</div>
+              <div class="timeline-content">
+                <h3>AI + Backend Architecture</h3>
+                <p>
+                  Exploring LLMs, RAG systems, AI agents, scalable backend architecture, cloud infrastructure,
+                  and intelligent automation for real-world product impact.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section skills reveal" id="skills">
+          <div class="section-head">
+            <p class="eyebrow">STACK</p>
+            <h2>Core technologies and systems I work with.</h2>
+          </div>
+
+          <div class="skill-groups">
+            <div class="skill-box tilt-card">
+              <h3>Languages</h3>
+              <div class="chip-row">
+                <span>Python</span>
+                <span>Kotlin</span>
+                <span>TypeScript</span>
+                <span>JavaScript</span>
+                <span>SQL</span>
+              </div>
+            </div>
+
+            <div class="skill-box tilt-card">
+              <h3>Backend</h3>
+              <div class="chip-row">
+                <span>Django</span>
+                <span>DRF</span>
+                <span>Django Ninja</span>
+                <span>Node.js</span>
+                <span>NestJS</span>
+              </div>
+            </div>
+
+            <div class="skill-box tilt-card">
+              <h3>Frontend</h3>
+              <div class="chip-row">
+                <span>React</span>
+                <span>Next.js</span>
+                <span>Tailwind</span>
+                <span>Redux</span>
+              </div>
+            </div>
+
+            <div class="skill-box tilt-card">
+              <h3>Mobile</h3>
+              <div class="chip-row">
+                <span>Kotlin</span>
+                <span>Jetpack Compose</span>
+                <span>Room</span>
+                <span>Hilt</span>
+                <span>Firebase</span>
+              </div>
+            </div>
+
+            <div class="skill-box tilt-card">
+              <h3>AI & ML</h3>
+              <div class="chip-row">
+                <span>PyTorch</span>
+                <span>NLP</span>
+                <span>LLMs</span>
+                <span>RAG</span>
+                <span>Vector Search</span>
+              </div>
+            </div>
+
+            <div class="skill-box tilt-card">
+              <h3>Data & Cloud</h3>
+              <div class="chip-row">
+                <span>PostgreSQL</span>
+                <span>MongoDB</span>
+                <span>Redis</span>
+                <span>Docker</span>
+                <span>AWS</span>
+                <span>Vercel</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section projects reveal" id="projects">
+          <div class="section-head">
+            <p class="eyebrow">PROJECTS</p>
+            <h2>Selected work across product, data, and AI systems.</h2>
+          </div>
+
           <div class="project-grid">
-            <article class="project-card">
-              <span class="project-tag">UI</span>
-              <h3>Terminal Dashboard</h3>
-              <p>Dark mode analytics interface styled like a command center.</p>
+            <article class="project-card tilt-card">
+              <div class="project-visual visual-one"></div>
+              <div class="project-copy">
+                <span class="project-tag">Farm Management</span>
+                <h3>AgriOps Platform</h3>
+                <p>
+                  Built a digital platform for farm operations, helping teams manage tasks, data, and workflows in a complex agricultural context.
+                </p>
+              </div>
             </article>
-            <article class="project-card">
-              <span class="project-tag">Web</span>
-              <h3>Neon Portfolio</h3>
-              <p>Animated landing page with glitch effects and layered motion.</p>
+
+            <article class="project-card tilt-card">
+              <div class="project-visual visual-two"></div>
+              <div class="project-copy">
+                <span class="project-tag">Marketplace</span>
+                <h3>Business Commerce System</h3>
+                <p>
+                  Designed and developed marketplace-oriented experiences for transactions, listings, and streamlined operations across user flows.
+                </p>
+              </div>
             </article>
-            <article class="project-card">
-              <span class="project-tag">Brand</span>
-              <h3>System Website</h3>
-              <p>Modern hacker brand presence with high contrast and bold typography.</p>
+
+            <article class="project-card tilt-card">
+              <div class="project-visual visual-three"></div>
+              <div class="project-copy">
+                <span class="project-tag">AI Product</span>
+                <h3>Knowledge Assistant</h3>
+                <p>
+                  Built AI-enabled knowledge and support systems using LLMs, retrieval workflows, and structured product experiences for smarter information access.
+                </p>
+              </div>
             </article>
           </div>
         </section>
 
         <section class="section contact reveal" id="contact">
-          <div class="glass-card contact-card">
-            <span class="eyebrow">ENGAGE</span>
-            <h2>Ready to deploy your next interface?</h2>
-            <p>Connect with me for hacker-style frontends, smooth animations, and polished digital experiences.</p>
-            <a class="button button-primary" href="mailto:hello@njcareer.com">hello@njcareer.com</a>
+          <div class="glass-card contact-card tilt-card">
+            <p class="eyebrow">LET'S BUILD</p>
+            <h2>Open to software engineering, backend, AI, and product work.</h2>
+            <p>
+              Whether it is designing a backend system, building an AI-powered application, or turning an idea
+              into a reliable product, I enjoy solving difficult problems and building from the ground up.
+            </p>
+            <div class="cta-row">
+              <a class="button button-primary" href="mailto:danielnjerukariuki@gmail.com">Email me</a>
+              <a class="button button-secondary" href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
           </div>
         </section>
       </main>
 
       <footer class="footer">
-        <p>© 2026 Njeru Kariuki. All systems nominal.</p>
+        <p>© 2026 Daniel Njeru Kariuki. Built for impact.</p>
       </footer>
     </div>
+
     <script src="script.js"></script>
   </body>
 </html>
