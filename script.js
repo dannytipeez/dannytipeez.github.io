@@ -1,66 +1,58 @@
-// Hamburger EventListener
-const hamburger = document.querySelector(".hamburger");
-const navMenu = document.querySelector(".nav-menu");
-hamburger.addEventListener("click", () => {
-  hamburger.classList.toggle("active");
-  navMenu.classList.toggle("active");
-});
-document.querySelectorAll(".nav-link").forEach((n) =>
-  n.addEventListener("click", () => {
-    hamburger.classList.remove("active");
-    navMenu.classList.remove("active");
-  })
-);
+﻿const navToggle = document.querySelector('.nav-toggle');
+const navMenu = document.querySelector('.nav-menu');
+const typingText = document.querySelector('.typing-text');
+const phrases = ['terminal UI', 'neon interfaces', 'secure systems', 'rapid animations'];
+let wordIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+let pauseCount = 0;
 
-// Collapsible
-var coll = document.getElementsByClassName("collapsible");
-var i;
+if (navToggle && navMenu) {
+  navToggle.addEventListener('click', () => {
+    navMenu.classList.toggle('open');
+    navToggle.classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-menu a').forEach(link => {
+    link.addEventListener('click', () => {
+      navMenu.classList.remove('open');
+      navToggle.classList.remove('open');
+    });
+  });
+}
 
-for (i = 0; i < coll.length; i++) {
-  coll[i].addEventListener("click", function () {
-    this.classList.toggle("active");
-    var content = this.nextElementSibling;
-    if (content.style.maxHeight) {
-      content.style.maxHeight = null;
-    } else {
-      content.style.maxHeight = content.scrollHeight + "px";
+function updateTyping() {
+  const current = phrases[wordIndex];
+  if (!isDeleting) {
+    charIndex++;
+    typingText.textContent = current.slice(0, charIndex);
+    if (charIndex === current.length) {
+      pauseCount = 10;
+      isDeleting = true;
+    }
+  } else {
+    if (pauseCount > 0) {
+      pauseCount--;
+      return;
+    }
+    charIndex--;
+    typingText.textContent = current.slice(0, charIndex);
+    if (charIndex === 0) {
+      isDeleting = false;
+      wordIndex = (wordIndex + 1) % phrases.length;
+    }
+  }
+}
+
+setInterval(updateTyping, 90);
+
+const revealElements = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
     }
   });
-}
+}, { threshold: 0.18 });
 
-// Scroll to Top
-const topBtn = document.querySelector(".to-top");
-
-window.onscroll = function () {
-  displayTopBtn();
-};
-
-function displayTopBtn() {
-  if (window.scrollY > 1000) {
-    topBtn.style.display = "flex";
-  } else {
-    topBtn.style.display = "none";
-  }
-}
-
-topBtn.addEventListener("click", toTop);
-function toTop() {
-  window.scrollTo(0, 0);
-}
-
- const designerElement = document.querySelector('.designer');
-
-  // Change content on mouseover
-  designerElement.addEventListener('mouseover', () => {
-    designerElement.textContent = 'Coder';
-  });
-
-  // Revert content on mouseout
-  designerElement.addEventListener('mouseout', () => {
-    designerElement.textContent = 'Mumina';
-  });
-
-
- function toggleCard(card) {
-    card.classList.toggle("active");
-  }
+revealElements.forEach(el => observer.observe(el));
