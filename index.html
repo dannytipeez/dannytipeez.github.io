@@ -626,8 +626,10 @@
   ];
   let noCount = 0;
   let toastTimer = null;
+  let mobileYesAttempts = 0;
+  let touchHandled = false;
 
-  noBtn.addEventListener('click', () => {
+  function triggerNoResponse() {
     toast.textContent = noMessages[Math.min(noCount, noMessages.length - 1)];
     toast.classList.add('show');
     noCount++;
@@ -640,7 +642,42 @@
 
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-  });
+  }
+
+  noBtn.addEventListener('click', triggerNoResponse);
+
+  function isMobileLike() {
+    return window.matchMedia('(max-width: 768px)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  }
+
+  function handleMobileYesAttempt(e) {
+    if (!isMobileLike()) return false;
+
+    const targetX = e && typeof e.clientX === 'number' ? e.clientX : window.innerWidth / 2;
+    const targetY = e && typeof e.clientY === 'number' ? e.clientY : window.innerHeight / 2;
+    mobileYesAttempts++;
+
+    if (mobileYesAttempts >= 5) {
+      handleYesChoice(e);
+      return true;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const rect = yesBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = cx - targetX;
+    const dy = cy - targetY;
+    const dist = Math.hypot(dx, dy) || 1;
+
+    startRunning();
+    yesVel.x += (dx / dist) * (14 + Math.random() * 10);
+    yesVel.y += (dy / dist) * (14 + Math.random() * 10);
+    triggerNoResponse();
+    return true;
+  }
 
   /* =========================================================
      Catching Yes = Countdown -> Victory
@@ -692,8 +729,20 @@
     startCountdown();
   }
 
-  yesBtn.addEventListener('click', handleYesChoice);
-  yesBtn.addEventListener('touchstart', handleYesChoice, { passive: false });
+  yesBtn.addEventListener('click', (e) => {
+    if (touchHandled) {
+      touchHandled = false;
+      return;
+    }
+    if (handleMobileYesAttempt(e)) return;
+    handleYesChoice(e);
+  });
+  yesBtn.addEventListener('touchstart', (e) => {
+    touchHandled = true;
+    setTimeout(() => { touchHandled = false; }, 250);
+    if (handleMobileYesAttempt(e)) return;
+    handleYesChoice(e);
+  }, { passive: false });
 
   window.addEventListener('load', playIntroAudio);
   document.addEventListener('pointerdown', playIntroAudio, { once: true });
