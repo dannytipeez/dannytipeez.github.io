@@ -1,8 +1,11 @@
-﻿const navToggle = document.querySelector('.nav-toggle');
-const navMenu = document.querySelector('.nav-menu');
-const typingText = document.querySelector('.typing-text');
+﻿const typingText = document.querySelector('.typing-text');
 const liveTime = document.getElementById('live-time');
-const themeToggle = document.getElementById('theme-toggle');
+const themeToggle = document.getElementById('themeToggle');
+const themeToggleMobile = document.getElementById('themeToggleMobile');
+const menuToggle = document.getElementById('menuToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+const menuOverlay = document.getElementById('menuOverlay');
+const sidebar = document.querySelector('.sidebar');
 
 const phrases = ['Backend systems', 'Full-stack products', 'AI products', 'Scalable solutions'];
 let phraseIndex = 0;
@@ -10,17 +13,61 @@ let charIndex = 0;
 let isDeleting = false;
 let pauseCount = 0;
 
-if (navToggle && navMenu) {
-  navToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('open');
-  });
+function setMobileMenuState(open) {
+  if (!mobileMenu || !menuOverlay || !menuToggle) return;
 
-  document.querySelectorAll('.nav-menu a').forEach((link) => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('open');
-    });
+  mobileMenu.classList.toggle('open', open);
+  menuOverlay.classList.toggle('open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+
+// mobile menu toggle for the top-right button
+if (menuToggle) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = mobileMenu && mobileMenu.classList.contains('open');
+    setMobileMenuState(!isOpen);
   });
 }
+
+if (menuOverlay) {
+  menuOverlay.addEventListener('click', () => setMobileMenuState(false));
+}
+
+const mobileNavLinks = document.querySelectorAll('.mobile-menu .nav-link');
+mobileNavLinks.forEach((link) => {
+  link.addEventListener('click', () => setMobileMenuState(false));
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMobileMenuState(false);
+});
+
+// sidebar scroll-spy: highlight .sidebar-link as sections enter
+const sidebarLinks = document.querySelectorAll('.sidebar-link');
+const sections = Array.from(document.querySelectorAll('main section[id]'));
+if (sections.length && sidebarLinks.length) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const target = document.querySelector(`.sidebar-link[href="#${id}"]`);
+        if (target) {
+          sidebarLinks.forEach((l) => l.classList.remove('active'));
+          target.classList.add('active');
+        }
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach((s) => observer.observe(s));
+}
+
+// close mobile sidebar when a link is clicked
+sidebarLinks.forEach((l) => {
+  l.addEventListener('click', () => {
+    document.body.classList.remove('sidebar-open');
+  });
+});
 
 function updateTyping() {
   if (!typingText) return;
@@ -93,10 +140,34 @@ function applyThemeEntry(entry) {
   document.documentElement.style.setProperty('--accent', getComputedStyle(document.body).getPropertyValue('--accent'));
 }
 
-if (themeToggle) {
-  themeToggle.addEventListener('click', () => {
+[themeToggle, themeToggleMobile].forEach((button) => {
+  if (!button) return;
+
+  button.addEventListener('click', () => {
     themeIndex = (themeIndex + 1) % themeCycle.length;
     applyThemeEntry(themeCycle[themeIndex]);
+  });
+});
+
+/* power button: quick toggle between night/day (keeps current accent theme) */
+const powerBtn = document.querySelector('.power-btn');
+function updatePowerButtonState() {
+  if (!powerBtn) return;
+  const isDay = document.body.classList.contains('light');
+  powerBtn.setAttribute('aria-pressed', isDay ? 'true' : 'false');
+}
+
+if (powerBtn) {
+  // initialize from localStorage (use body class 'light')
+  const savedMode = localStorage.getItem('site-mode');
+  if (savedMode === 'day') document.body.classList.add('light');
+  else document.body.classList.remove('light');
+  updatePowerButtonState();
+
+  powerBtn.addEventListener('click', () => {
+    const isLight = document.body.classList.toggle('light');
+    localStorage.setItem('site-mode', isLight ? 'day' : 'night');
+    updatePowerButtonState();
   });
 }
 
@@ -151,7 +222,7 @@ interactiveCards.forEach((card) => {
   });
 });
 
-setTheme('green', 'night');
+// initial theme handled by power button/localStorage
 
 /* ------------------------------
    Fluid smoke simulation (Stable Fluids adapted)

@@ -1,343 +1,1488 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Njeru Kariuki | Solutions Architect</title>
-    <meta
-      name="description"
-      content="Portfolio for Njeru Kariuki, a Solutions Architect focused on backend systems, full-stack products, AI/ML, and modern software architecture."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body data-mode="night" data-theme="green">
-    <canvas id="smoke-canvas" aria-hidden="true"></canvas>
-    <div class="site-shell">
-      <div class="grid-overlay"></div>
-      <div class="scanline"></div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daniel Kariuki — Software Engineer & Product Developer</title>
+<meta name="description" content="Software Engineer & Product Developer, from Kenya — building thoughtful digital products across web, mobile, backend systems, and artificial intelligence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --font-manrope:'Manrope',sans-serif;
+  --font-head:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
 
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark">NK</span>
-          <div>
-            <p class="brand-name">Njeru Kariuki</p>
-            <p class="brand-role">Solutions Architect</p>
-          </div>
-        </div>
+  /* Dark (default) */
+  --primary: oklch(0.9 0.17 100);
+  --bg-dark:  oklch(0.12 0 264);
+  --bg:       oklch(0.17 0 264);
+  --bg-light: oklch(0.225 0 264);
+  --border:   oklch(0.30 0 264);
+  --text:       oklch(0.96 0 264);
+  --text-muted: oklch(0.72 0 264);
+  --text-faint: oklch(0.50 0 264);
 
-        <button class="nav-toggle" aria-label="Toggle menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+  --shadow-s: inset 0 1px 2px #ffffff16, 0 1px 2px #00000040, 0 2px 4px #00000020;
+  --shadow-m: inset 0 1px 2px #ffffff20, 0 2px 5px #00000045, 0 5px 12px #00000026;
+  --shadow-l: inset 0 1px 2px #ffffff2a, 0 5px 10px #00000050, 0 10px 20px #00000030;
+}
 
-        <nav class="nav-menu">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact</a>
-        </nav>
+body.light{
+  --primary: oklch(0.62 0.16 55);
+  --bg-dark:  oklch(0.95 0 264);
+  --bg:       oklch(0.975 0 264);
+  --bg-light: oklch(1 0 264);
+  --border:   oklch(0.88 0 264);
+  --text:       oklch(0.16 0 264);
+  --text-muted: oklch(0.42 0 264);
+  --text-faint: oklch(0.58 0 264);
 
-        <div class="theme-controls" aria-label="Theme selector">
-          <button id="theme-toggle" class="theme-btn">Change Theme</button>
-        </div>
+  --shadow-s: inset 0 1px 2px #ffffffb0, 0 1px 2px #00000012, 0 2px 4px #00000008;
+  --shadow-m: inset 0 1px 2px #ffffffc0, 0 2px 5px #00000014, 0 5px 12px #0000000a;
+  --shadow-l: inset 0 1px 2px #ffffffd0, 0 5px 10px #00000018, 0 10px 20px #0000000c;
+}
 
-        <div class="system-time">
-          <span>UTC</span>
-          <strong id="live-time">00:00:00</strong>
-        </div>
-      </header>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-dark);
+  color:var(--text);
+  font-family:var(--font-manrope);
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s ease-in-out, color .2s ease-in-out;
+}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+::selection{background:var(--primary);color:#0b0b0d;}
 
-      <main>
-        <section class="hero section-panel" id="home">
-          <div class="hero-copy reveal">
-            <p class="eyebrow">System online // strategy mode</p>
-            <h1>Njeru Kariuki</h1>
-            <div class="role-stack">
-              <span>Solutions Architect</span>
-              <span class="typing-text"></span>
-              <span class="cursor">█</span>
-            </div>
-            <p class="hero-text">
-              I am a Software Engineer with a background in Mathematics and Computer Science,
-              passionate about building scalable software systems, intelligent applications,
-              and products that solve real-world problems.
-            </p>
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg-dark);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--bg-dark);}
+::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
 
-            <div class="hero-actions">
-              <a class="button button-primary" href="#contact">Book a call</a>
-              <a class="button button-secondary" href="#projects">View projects</a>
-            </div>
+a:focus-visible,button:focus-visible,[role="link"]:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px;
+}
 
-            <div class="metric-row">
-              <div class="metric-box tilt-card">
-                <strong>8+</strong>
-                <span>Domains</span>
-              </div>
-              <div class="metric-box tilt-card">
-                <strong>AI</strong>
-                <span>RAG + Agents</span>
-              </div>
-              <div class="metric-box tilt-card">
-                <strong>100%</strong>
-                <span>Product impact</span>
-              </div>
-            </div>
-          </div>
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+.shell{display:flex;min-height:100vh;position:relative;}
 
-          <div class="hero-art reveal parallax-scene">
-            <!-- Replaced ocean/ship with layered smoke parallax for entire-site background -->
-            <div class="smoke-layer parallax-layer smoke-1" data-depth="8"></div>
-            <div class="smoke-layer parallax-layer smoke-2" data-depth="16"></div>
-            <div class="smoke-layer parallax-layer smoke-3" data-depth="28"></div>
-            <div class="smoke-card tilt-card">
-              <div class="console-header">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
-              </div>
-              <div class="console-body">
-                <p class="status-line">$ profile.snapshot</p>
-                <div class="code-block">
-                  <span>role: Solutions Architect</span>
-                  <span>focus: Systems, AI, Backend</span>
-                  <span>stack: Python, Django, React, Node, Kotlin</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+/* Ambient animated background */
+.ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.blob{position:absolute;border-radius:9999px;filter:blur(80px);opacity:.14;pointer-events:none;}
+.blob-1{width:480px;height:480px;top:-120px;left:-120px;background:var(--primary);animation:blob-float 22s ease-in-out infinite;}
+.blob-2{width:540px;height:540px;bottom:-160px;right:-160px;background:oklch(0.7 0.15 200);animation:blob-float 28s ease-in-out infinite reverse;}
+.grid-overlay{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size:56px 56px;
+  opacity:.18;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent);
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent);
+}
+@keyframes blob-float{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(40px,-30px) scale(1.1);}
+  66%{transform:translate(-30px,20px) scale(.95);}
+}
 
-        <section class="section-panel about reveal" id="about">
-          <div class="section-inner">
-            <div class="section-head">
-              <p class="eyebrow">About</p>
-              <h2>Engineering systems that create clarity, scale, and value.</h2>
-            </div>
+/* ============================================================
+   SIDEBAR (seamless, no borders)
+   ============================================================ */
+.sidebar{
+  width:264px;flex-shrink:0;
+  background:var(--bg-dark);
+  position:fixed;top:0;left:0;bottom:0;
+  padding:28px 20px;
+  display:flex;flex-direction:column;
+  overflow-y:auto;z-index:30;
+}
+.brand{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--font-head);font-weight:600;font-size:16.5px;
+  padding:0 8px;margin-bottom:32px;
+}
+.brand .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;
+  box-shadow:0 0 12px 0 color-mix(in oklab, var(--primary) 60%, transparent);
+  animation:pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pulse-dot{
+  0%,100%{box-shadow:0 0 8px 0 color-mix(in oklab, var(--primary) 50%, transparent);}
+  50%{box-shadow:0 0 18px 4px color-mix(in oklab, var(--primary) 70%, transparent);}
+}
+.nav-group-label{
+  font-family:var(--font-mono);font-size:11px;color:var(--text-faint);
+  padding:0 8px;margin-bottom:8px;letter-spacing:.02em;
+}
+.nav-list{margin:0 0 8px 0;}
+.nav-list li{margin-bottom:1px;}
+.nav-link{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 8px;border-radius:7px;
+  color:var(--text-muted);font-size:13.5px;
+  transition:background .15s ease, color .15s ease, transform .15s ease;
+  position:relative;
+}
+.nav-link .dash{color:var(--text-faint);font-family:var(--font-mono);transition:color .15s ease;}
+.nav-link:hover{background:var(--bg);color:var(--text);transform:translateX(2px);}
+.nav-link.active{color:var(--text);background:var(--bg);}
+.nav-link.active .dash{color:var(--primary);}
+.nav-link.active::before{
+  content:"";position:absolute;left:-20px;top:50%;
+  transform:translateY(-50%);
+  width:3px;height:18px;background:var(--primary);border-radius:0 2px 2px 0;
+  box-shadow:0 0 8px 0 color-mix(in oklab, var(--primary) 60%, transparent);
+}
+.sidebar-footer{margin-top:auto;padding:18px 8px 4px;}
+.sidebar-footer-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.status-pill{
+  display:flex;align-items:center;gap:7px;
+  font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono);
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 3px rgba(74,222,128,.18);
+  position:relative;animation:status-pulse 2s ease-out infinite;
+}
+@keyframes status-pulse{
+  0%{box-shadow:0 0 0 0 rgba(74,222,128,.5);}
+  100%{box-shadow:0 0 0 8px rgba(74,222,128,0);}
+}
 
-            <div class="about-grid">
-              <div class="glass-card info-card tilt-card">
-                <p>
-                  My experience spans the software development lifecycle, from product design and UI/UX to backend
-                  architecture, APIs, databases, cloud deployment, and frontend development. I enjoy turning complex
-                  ideas into reliable, user-friendly systems that solve real problems.
-                </p>
-                <p>
-                  I am particularly interested in backend engineering, distributed systems, AI-powered products,
-                  and technology-driven business solutions that combine architecture, data, and product thinking.
-                </p>
-              </div>
+/* ============================================================
+   FIXED TOP-RIGHT CONTROLS
+   ============================================================ */
+.top-controls{
+  position:fixed;top:16px;right:18px;
+  display:flex;flex-direction:column;gap:8px;z-index:50;
+}
+.top-control-btn{
+  width:42px;height:42px;border-radius:50%;border:none;
+  background:var(--bg-light);color:var(--text-muted);cursor:pointer;
+  box-shadow:var(--shadow-m);
+  display:flex;align-items:center;justify-content:center;
+  transition:color .2s ease, box-shadow .2s ease, transform .3s ease, background .2s ease;
+  backdrop-filter:blur(8px);
+}
+.top-control-btn:hover{color:var(--primary);box-shadow:var(--shadow-l);transform:translateY(-1px);}
+.top-control-btn:active{transform:scale(.92);}
+.top-control-btn svg{width:16px;height:16px;}
+.top-control-btn.mobile-menu-btn:hover{transform:rotate(8deg);}
 
-              <div class="glass-card terminal-card tilt-card">
-                <div class="terminal-header">
-                  <span class="dot red"></span>
-                  <span class="dot yellow"></span>
-                  <span class="dot green"></span>
-                </div>
-                <pre><code>$ what_i_do
-- Backend Engineering
-- Full-Stack Development
-- Mobile Development
-- AI / ML Product Work
-- Architecture & Cloud
-- UI/UX & Product Design</code></pre>
-              </div>
-            </div>
-          </div>
-        </section>
+@media (max-width:760px){
+  .top-controls{top:12px;right:12px;gap:6px;}
+  .top-control-btn{width:38px;height:38px;}
+  .top-control-btn svg{width:14px;height:14px;}
+}
 
-        <section class="section-panel experience reveal" id="experience">
-          <div class="section-inner">
-            <div class="section-head">
-              <p class="eyebrow">Experience</p>
-              <h2>Product, systems, and AI across multiple domains.</h2>
-            </div>
+/* ============================================================
+   MOBILE TOP BAR
+   ============================================================ */
+.topbar{
+  display:none;position:sticky;top:0;z-index:30;
+  align-items:center;
+  padding:18px 20px;padding-right:96px;
+  background:color-mix(in oklab, var(--bg-dark) 90%, transparent);
+  backdrop-filter:blur(12px);
+}
+.topbar .brand{margin:0;}
 
-            <div class="timeline">
-              <article class="timeline-item tilt-card">
-                <div class="timeline-year">2023 — Present</div>
-                <div class="timeline-content">
-                  <h3>Solutions Architect / Software Engineer</h3>
-                  <p>
-                    Designing resilient systems, scalable APIs, and product experiences across backend services,
-                    cloud deployment, and modern application architecture.
-                  </p>
-                </div>
-              </article>
+.menu-overlay{
+  display:none;position:fixed;inset:0;z-index:35;
+  background:color-mix(in oklab, var(--bg-dark) 55%, transparent);
+  backdrop-filter:blur(3px);
+  opacity:0;transition:opacity .25s ease;
+}
+.menu-overlay.open{display:block;opacity:1;}
 
-              <article class="timeline-item tilt-card">
-                <div class="timeline-year">2021 — 2023</div>
-                <div class="timeline-content">
-                  <h3>Full-Stack & Product Engineer</h3>
-                  <p>
-                    Delivered features across agriculture, marketplace, customer support, productivity, and
-                    management systems with a strong focus on usability and maintainability.
-                  </p>
-                </div>
-              </article>
+.mobile-menu{
+  display:none;position:fixed;top:110px;right:16px;
+  width:min(260px, calc(100vw - 32px));
+  background:var(--bg-light);border:none;border-radius:18px;
+  padding:10px 8px;z-index:40;box-shadow:var(--shadow-l);
+  max-height:70vh;overflow-y:auto;
+  transform:translateY(-12px) scale(.96);opacity:0;pointer-events:none;
+  transition:transform .25s ease, opacity .25s ease;
+}
+.mobile-menu.open{display:block;transform:translateY(0) scale(1);opacity:1;pointer-events:auto;}
+.mobile-menu .nav-list{margin-bottom:0;}
+.mobile-menu .nav-link{
+  color:var(--text);font-size:16px;padding:12px 10px;border-radius:10px;background:transparent;
+}
+.mobile-menu .nav-link:hover,.mobile-menu .nav-link:focus-visible{background:var(--bg);}
+.mobile-menu .nav-link.active{color:var(--primary);background:transparent;}
+.mobile-menu .nav-link .dash{color:var(--text-faint);}
+.mobile-menu .nav-link.active .dash{color:var(--primary);}
+.mobile-menu .nav-link.active::before{display:none;}
 
-              <article class="timeline-item tilt-card">
-                <div class="timeline-year">Focus</div>
-                <div class="timeline-content">
-                  <h3>AI + Systems Architecture</h3>
-                  <p>
-                    Exploring LLM applications, RAG, AI agents, data pipelines, cloud infrastructure, and
-                    intelligent automation that create practical business value.
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main{
+  margin-left:264px;flex:1;
+  padding:48px 56px 100px;max-width:940px;
+  position:relative;z-index:1;
+}
+.page-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px;}
+.page-header .glyph{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);box-shadow:var(--shadow-s);color:var(--primary);
+}
+.page-header h1{
+  font-family:var(--font-head);font-size:33px;font-weight:600;
+  letter-spacing:-.01em;line-height:1.2;
+}
+.page-subtitle{
+  color:var(--text-muted);font-size:16px;
+  margin:8px 0 40px 46px;max-width:52ch;
+}
+section{scroll-margin-top:32px;margin-bottom:8px;}
 
-        <section class="section-panel skills reveal" id="skills">
-          <div class="section-inner">
-            <div class="section-head">
-              <p class="eyebrow">Stack</p>
-              <h2>Systems, platforms, and technologies I build with.</h2>
-            </div>
+.panel{
+  background:var(--bg);border:none;border-radius:18px;
+  padding:34px;margin-bottom:28px;
+  backdrop-filter:blur(6px);position:relative;
+  box-shadow:var(--shadow-s);
+}
+.panel::before{
+  content:"";position:absolute;top:0;left:24px;right:24px;height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 35%, transparent), transparent);
+  opacity:.55;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;gap:12px;flex-wrap:wrap;
+}
+.panel-head h2{font-family:var(--font-head);font-size:20px;font-weight:600;}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);
+  border:none;background:var(--bg-light);
+  padding:5px 11px;border-radius:999px;white-space:nowrap;
+  box-shadow:var(--shadow-s);
+}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);}
+.panel p{color:var(--text-muted);font-size:15px;max-width:66ch;}
+.panel p + p{margin-top:14px;}
+#intro .panel p{font-size:16px;color:var(--text);opacity:.85;}
 
-            <div class="skill-groups">
-              <div class="skill-box tilt-card">
-                <h3>Languages</h3>
-                <div class="chip-row">
-                  <span>Python</span>
-                  <span>Kotlin</span>
-                  <span>TypeScript</span>
-                  <span>JavaScript</span>
-                  <span>SQL</span>
-                </div>
-              </div>
+.process-line{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-top:20px;font-family:var(--font-mono);font-size:12.5px;color:var(--primary);
+}
+.process-line span.step{
+  background:var(--bg-light);box-shadow:var(--shadow-s);
+  padding:6px 12px;border-radius:7px;transition:transform .2s ease;
+}
+.process-line span.step:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);}
+.process-line span.arrow{color:var(--text-faint);}
 
-              <div class="skill-box tilt-card">
-                <h3>Backend</h3>
-                <div class="chip-row">
-                  <span>Django</span>
-                  <span>DRF</span>
-                  <span>Django Ninja</span>
-                  <span>Node.js</span>
-                  <span>NestJS</span>
-                </div>
-              </div>
+.influence-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.influence-row span{
+  font-family:var(--font-mono);font-size:12px;color:var(--text-muted);
+  background:var(--bg-light);padding:6px 12px;border-radius:999px;
+  box-shadow:var(--shadow-s);
+  transition:color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.influence-row span:hover{color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow-m);}
 
-              <div class="skill-box tilt-card">
-                <h3>Frontend</h3>
-                <div class="chip-row">
-                  <span>React</span>
-                  <span>Next.js</span>
-                  <span>Tailwind</span>
-                  <span>Redux</span>
-                </div>
-              </div>
+.intro-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;}
+.fact{
+  background:var(--bg-light);padding:18px 20px;border-radius:12px;
+  box-shadow:var(--shadow-s);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.fact:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);}
+.fact-num{font-family:var(--font-head);font-size:21px;font-weight:600;color:var(--primary);}
+.fact-label{font-size:12px;color:var(--text-muted);margin-top:2px;}
 
-              <div class="skill-box tilt-card">
-                <h3>Mobile</h3>
-                <div class="chip-row">
-                  <span>Kotlin</span>
-                  <span>Jetpack Compose</span>
-                  <span>Room</span>
-                  <span>Hilt</span>
-                  <span>Firebase</span>
-                </div>
-              </div>
+.cta-row{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;}
+.btn{
+  font-family:var(--font-manrope);font-weight:600;font-size:14px;
+  padding:11px 20px;border-radius:9px;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn-primary{background:var(--primary);color:#171208;box-shadow:var(--shadow-s);}
+.btn-secondary{background:var(--bg);color:var(--text);box-shadow:var(--shadow-s);}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);}
+.btn:active{transform:translateY(0);}
 
-              <div class="skill-box tilt-card">
-                <h3>AI & ML</h3>
-                <div class="chip-row">
-                  <span>PyTorch</span>
-                  <span>NLP</span>
-                  <span>LLMs</span>
-                  <span>RAG</span>
-                  <span>Vector Search</span>
-                </div>
-              </div>
+/* Depth card grid */
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.card-grid.two-col{grid-template-columns:repeat(2,1fr);}
+.depth-card{
+  background:var(--bg-light);border-radius:14px;padding:20px;
+  box-shadow:var(--shadow-m);
+  transition:box-shadow .2s ease, transform .2s ease;
+  position:relative;overflow:hidden;
+}
+.depth-card::after{
+  content:"";position:absolute;top:-50%;right:-50%;width:100px;height:100px;
+  background:radial-gradient(circle, color-mix(in oklab, var(--primary) 25%, transparent), transparent 70%);
+  opacity:0;transition:opacity .3s ease;
+}
+.depth-card:hover{box-shadow:var(--shadow-l);transform:translateY(-4px);}
+.depth-card:hover::after{opacity:1;}
+.card-icon{
+  width:36px;height:36px;border-radius:9px;background:var(--bg);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  box-shadow:var(--shadow-s);transition:transform .3s ease;
+}
+.depth-card:hover .card-icon{transform:rotate(-6deg) scale(1.08);}
+.card-icon svg{width:18px;height:18px;}
+.depth-card h3{font-family:var(--font-head);font-size:15.5px;font-weight:600;margin-bottom:7px;}
+.depth-card p{font-size:13.5px;color:var(--text-muted);margin-bottom:13px;}
+.depth-card .stack{display:flex;flex-wrap:wrap;gap:6px;}
+.depth-card .stack span{
+  font-family:var(--font-mono);font-size:10.8px;color:var(--text-muted);
+  background:var(--bg);padding:3px 8px;border-radius:5px;box-shadow:var(--shadow-s);
+}
 
-              <div class="skill-box tilt-card">
-                <h3>Cloud & Data</h3>
-                <div class="chip-row">
-                  <span>PostgreSQL</span>
-                  <span>MongoDB</span>
-                  <span>Redis</span>
-                  <span>Docker</span>
-                  <span>AWS</span>
-                  <span>Vercel</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+/* Projects */
+.project-list{display:flex;flex-direction:column;gap:14px;}
+.project{
+  background:var(--bg-light);border-radius:14px;padding:22px;
+  display:grid;grid-template-columns:52px 1fr auto;gap:18px;align-items:flex-start;
+  box-shadow:var(--shadow-s);
+  transition:box-shadow .2s ease, transform .2s ease;
+  position:relative;overflow:hidden;
+}
+.project::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--primary);transform:scaleY(0);transform-origin:top;
+  transition:transform .3s ease;
+}
+.project:hover{box-shadow:var(--shadow-m);transform:translateX(4px);}
+.project:hover::before{transform:scaleY(1);}
+.project-num{
+  width:52px;height:52px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--primary);
+  background:var(--bg);box-shadow:var(--shadow-s);
+}
+.project h3{font-family:var(--font-head);font-size:16.5px;font-weight:600;margin-bottom:5px;}
+.project p{font-size:14px;color:var(--text-muted);margin-bottom:12px;max-width:56ch;}
+.project-tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px;}
+.project-tagrow span{font-family:var(--font-mono);font-size:11px;color:var(--text-faint);}
+.project-tagrow span::after{content:"·";margin-left:7px;color:var(--border);}
+.project-tagrow span:last-child::after{content:"";}
+.stack{display:flex;flex-wrap:wrap;gap:7px;}
+.stack span{
+  font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);
+  background:var(--bg);padding:3px 9px;border-radius:6px;box-shadow:var(--shadow-s);
+}
+.project-link{
+  align-self:center;width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-muted);background:var(--bg);box-shadow:var(--shadow-s);
+  transition:color .15s ease, box-shadow .15s ease, transform .2s ease;
+}
+.project-link:hover{color:var(--primary);box-shadow:var(--shadow-m);transform:rotate(45deg);}
 
-        <section class="section-panel projects reveal" id="projects">
-          <div class="section-inner">
-            <div class="section-head">
-              <p class="eyebrow">Projects</p>
-              <h2>Selected work across products, systems, and AI-powered experiences.</h2>
-            </div>
+/* Approach */
+.approach-list{display:flex;flex-direction:column;gap:2px;}
+.approach-item{
+  display:grid;grid-template-columns:44px 1fr;gap:16px;
+  padding:18px 14px;border-radius:12px;
+  transition:padding-left .2s ease, background .2s ease;
+}
+.approach-item:hover{padding-left:18px;background:var(--bg-light);}
+.approach-num{font-family:var(--font-mono);font-size:13px;color:var(--primary);padding-top:2px;}
+.approach-item h3{font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:4px;}
+.approach-item p{font-size:13.5px;color:var(--text-muted);max-width:58ch;}
 
-            <div class="project-grid">
-              <article class="project-card tilt-card">
-                <div class="project-visual visual-one"></div>
-                <div class="project-copy">
-                  <span class="project-tag">AgriTech</span>
-                  <h3>AgriOps Platform</h3>
-                  <p>
-                    Built a farm operations platform for managing tasks, data, workflows, and operational visibility in a complex environment.
-                  </p>
-                </div>
-              </article>
+/* Philosophy */
+.philosophy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.phil-card{
+  padding:20px 18px;background:var(--bg-light);border-radius:12px;
+  box-shadow:var(--shadow-s);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.phil-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);}
+.phil-card h3{font-family:var(--font-head);font-size:14.5px;font-weight:600;margin-bottom:5px;color:var(--primary);}
+.phil-card p{font-size:13.5px;color:var(--text-muted);}
 
-              <article class="project-card tilt-card">
-                <div class="project-visual visual-two"></div>
-                <div class="project-copy">
-                  <span class="project-tag">Marketplace</span>
-                  <h3>Commerce System</h3>
-                  <p>
-                    Designed a marketplace ecosystem for transactions, listings, and streamlined user flows with a strong product and UX lens.
-                  </p>
-                </div>
-              </article>
+/* Timeline */
+.timeline{position:relative;padding-left:32px;}
+.timeline-track{position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--border);border-radius:2px;}
+.timeline-progress{
+  position:absolute;left:5px;top:4px;width:2px;height:0;
+  background:var(--primary);border-radius:2px;
+  box-shadow:0 0 10px 0 color-mix(in oklab, var(--primary) 60%, transparent);
+  transition:height .12s linear;
+}
+.t-item{
+  position:relative;padding-bottom:38px;
+  opacity:.35;transform:translateX(-8px);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.t-item:last-child{padding-bottom:0;}
+.t-item.active{opacity:1;transform:translateX(0);}
+.t-dot{
+  position:absolute;left:-32px;top:3px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg-dark);border:2px solid var(--border);
+  transition:border-color .4s ease, box-shadow .4s ease, background .4s ease, transform .4s ease;
+}
+.t-item.active .t-dot{
+  border-color:var(--primary);background:var(--primary);
+  box-shadow:0 0 0 5px color-mix(in oklab, var(--primary) 22%, transparent);
+  transform:scale(1.1);
+}
+.t-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:3px;}
+.t-role{font-family:var(--font-head);font-weight:600;font-size:16px;}
+.t-period{font-family:var(--font-mono);font-size:12px;color:var(--text-faint);}
+.t-item > p.t-desc{font-size:14px;color:var(--text-muted);max-width:60ch;margin-bottom:14px;}
+.t-bullets{display:flex;flex-direction:column;gap:9px;}
+.t-bullets li{
+  position:relative;padding-left:18px;font-size:13.5px;color:var(--text-muted);max-width:62ch;
+}
+.t-bullets li::before{
+  content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;
+  background:var(--border);transition:background .4s ease, transform .4s ease;
+}
+.t-item.active .t-bullets li::before{background:var(--primary);transform:scale(1.2);}
 
-              <article class="project-card tilt-card">
-                <div class="project-visual visual-three"></div>
-                <div class="project-copy">
-                  <span class="project-tag">AI</span>
-                  <h3>Knowledge Assistant</h3>
-                  <p>
-                    Built AI-powered knowledge and support product experiences using LLMs, retrieval workflows, and modern product architecture.
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.contact-card{
+  background:var(--bg-light);border-radius:12px;padding:20px;
+  display:flex;flex-direction:column;gap:9px;
+  box-shadow:var(--shadow-s);
+  transition:box-shadow .2s ease, transform .2s ease;
+  position:relative;overflow:hidden;
+}
+.contact-card::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg, color-mix(in oklab, var(--primary) 10%, transparent), transparent 60%);
+  opacity:0;transition:opacity .3s ease;
+}
+.contact-card:hover{box-shadow:var(--shadow-m);transform:translateY(-3px);}
+.contact-card:hover::before{opacity:1;}
+.contact-card .c-label{font-size:11.5px;color:var(--text-faint);font-family:var(--font-mono);position:relative;}
+.contact-card .c-value{font-family:var(--font-head);font-weight:600;font-size:14.5px;position:relative;}
 
-        <section class="section-panel contact reveal" id="contact">
-          <div class="section-inner">
-            <div class="glass-card contact-card tilt-card">
-              <p class="eyebrow">Let’s build</p>
-              <h2>Open to architecture, backend, AI, product engineering, and software opportunities.</h2>
-              <p>
-                Whether it is designing a backend system, building an AI-driven application, or turning an idea into a working product,
-                I enjoy solving difficult problems and building software that creates real value.
-              </p>
-              <div class="cta-row">
-                <a class="button button-primary" href="mailto:danielnjerukariuki@gmail.com">Email me</a>
-                <a class="button button-secondary" href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
+footer{
+  margin-top:32px;padding-top:28px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  color:var(--text-faint);font-size:12px;font-family:var(--font-mono);
+}
+.footer-name{color:var(--text-muted);}
 
-      <footer class="footer">
-        <p>© 2026 Njeru Kariuki. Built with systems thinking and product focus.</p>
-      </footer>
+/* Entrance animations */
+.fade-up{opacity:0;transform:translateY(10px);animation:fadeUp .6s ease forwards;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  .fade-up,.reveal{animation:none;opacity:1;transform:none;transition:none;}
+  .blob,.brand .dot,.status-dot{animation:none !important;}
+  .t-item,.t-dot,.timeline-progress{transition:none !important;}
+  .t-item{opacity:1;transform:none;}
+}
+
+/* Responsive */
+@media (max-width:980px){
+  .card-grid{grid-template-columns:repeat(2,1fr);}
+  .contact-grid{grid-template-columns:repeat(2,1fr);}
+  .philosophy-grid{grid-template-columns:1fr;}
+  .main{padding:40px 32px 80px;}
+}
+@media (max-width:760px){
+  .sidebar{display:none;}
+  .topbar{display:flex;}
+  .main{margin-left:0;padding:26px 18px 70px;}
+  .card-grid,.contact-grid{grid-template-columns:1fr;}
+  .intro-facts{grid-template-columns:1fr;}
+  .project{grid-template-columns:40px 1fr;}
+  .project-link{display:none;}
+  .page-header h1{font-size:26px;}
+  .page-subtitle{margin-left:0;}
+  .page-header .glyph{display:none;}
+  .approach-item{grid-template-columns:30px 1fr;}
+  .panel{padding:22px;}
+}
+
+/* ============================================================
+   FERRIS WHEEL SECTION
+   ============================================================ */
+.tech-wheel-section{position:relative;}
+.tech-wheel-sticky{
+  position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.tech-wheel-header{
+  position:absolute;top:4vh;left:0;right:0;text-align:center;padding:0 24px;z-index:4;
+}
+.tech-wheel-header .eyebrow{
+  font-family:var(--font-mono);font-size:11px;color:var(--text-faint);
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;
+}
+.tech-wheel-header h2{
+  font-family:var(--font-head);font-size:clamp(24px,4vw,38px);font-weight:700;
+  letter-spacing:-.02em;line-height:1.1;
+  background:linear-gradient(120deg, var(--text) 30%, color-mix(in oklab, var(--primary) 70%, var(--text)) 70%, var(--text) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.tech-wheel-header p{
+  color:var(--text-muted);font-size:13px;margin-top:8px;
+  max-width:56ch;margin-left:auto;margin-right:auto;
+}
+
+.wheel-stage{
+  position:relative;width:min(580px,88vw);height:min(580px,88vw);max-height:60vh;
+  display:flex;align-items:center;justify-content:center;margin-top:8px;
+}
+.wheel-stage svg{display:block;overflow:visible;}
+
+.tech-readout{position:absolute;bottom:12vh;left:0;right:0;text-align:center;z-index:4;}
+.tech-readout .readout-label{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;
+}
+.tech-readout .readout-value{
+  font-family:var(--font-head);font-size:clamp(20px,3vw,28px);font-weight:600;
+  color:var(--text);transition:color .3s ease;
+}
+
+.tech-progress{position:absolute;bottom:6vh;left:50%;transform:translateX(-50%);width:min(560px,80vw);z-index:4;}
+.tech-progress-track{
+  height:4px;background:var(--bg);border-radius:999px;overflow:hidden;
+  box-shadow:inset 0 1px 2px color-mix(in oklab, #00000020, transparent);
+}
+.tech-progress-fill{
+  height:100%;border-radius:999px;
+  box-shadow:0 0 12px color-mix(in oklab, var(--primary) 50%, transparent);
+  transition:width .15s linear;
+}
+.tech-progress-meta{
+  display:flex;justify-content:space-between;margin-top:8px;
+  font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint);letter-spacing:.06em;
+}
+.tech-progress-meta .meta-current{color:var(--primary);font-weight:600;}
+
+.tech-group-dots{position:absolute;bottom:3.2vh;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:4;}
+.tech-group-dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all .25s ease;}
+.tech-group-dot.active{
+  width:22px;border-radius:999px;background:var(--primary);
+  box-shadow:0 0 8px color-mix(in oklab, var(--primary) 60%, transparent);
+}
+
+@media (max-width:760px){
+  .wheel-stage{width:96vw;height:96vw;max-height:56vh;margin-top:0;}
+  .tech-wheel-header{top:3vh;}
+  .tech-wheel-header h2{font-size:clamp(20px,6vw,28px);}
+  .tech-wheel-header p{font-size:12px;max-width:90%;}
+  .tech-readout{bottom:10vh;}
+  .tech-readout .readout-value{font-size:clamp(18px,5vw,22px);}
+  .tech-progress{bottom:4vh;width:90vw;}
+  .tech-group-dots{bottom:2vh;}
+  .tech-group-dot.active{width:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Ambient background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>Daniel Kariuki</div>
+    <div class="nav-group-label">Menu</div>
+    <ul class="nav-list" id="nav-list">
+      <li><a href="#intro" class="nav-link active" data-target="intro"><span class="dash">–</span>Introduction</a></li>
+      <li><a href="#about" class="nav-link" data-target="about"><span class="dash">–</span>About</a></li>
+      <li><a href="#what-i-do" class="nav-link" data-target="what-i-do"><span class="dash">–</span>What I Do</a></li>
+      <li><a href="#work" class="nav-link" data-target="work"><span class="dash">–</span>Selected Work</a></li>
+      <li><a href="#approach" class="nav-link" data-target="approach"><span class="dash">–</span>My Approach</a></li>
+      <li><a href="#technology" class="nav-link" data-target="technology"><span class="dash">–</span>Technology</a></li>
+      <li><a href="#philosophy" class="nav-link" data-target="philosophy"><span class="dash">–</span>Philosophy</a></li>
+      <li><a href="#exploring" class="nav-link" data-target="exploring"><span class="dash">–</span>Currently Exploring</a></li>
+      <li><a href="#experience" class="nav-link" data-target="experience"><span class="dash">–</span>Experience</a></li>
+      <li><a href="#contact" class="nav-link" data-target="contact"><span class="dash">–</span>Contact</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">
+        <div class="status-pill"><span class="status-dot"></span>Open to work</div>
+      </div>
     </div>
+  </aside>
 
-    <script src="script.js"></script>
-  </body>
+  <!-- Top-right controls -->
+  <div class="top-controls">
+    <button class="top-control-btn" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
+    <button class="top-control-btn mobile-menu-btn" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+        <path d="M9 4v16"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile topbar -->
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>Daniel Kariuki</div>
+  </div>
+
+  <!-- Scrim -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <!-- Mobile menu -->
+  <nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <ul class="nav-list">
+      <li><a href="#intro" class="nav-link active" data-target="intro"><span class="dash">–</span>Introduction</a></li>
+      <li><a href="#about" class="nav-link" data-target="about"><span class="dash">–</span>About</a></li>
+      <li><a href="#what-i-do" class="nav-link" data-target="what-i-do"><span class="dash">–</span>What I Do</a></li>
+      <li><a href="#work" class="nav-link" data-target="work"><span class="dash">–</span>Selected Work</a></li>
+      <li><a href="#approach" class="nav-link" data-target="approach"><span class="dash">–</span>My Approach</a></li>
+      <li><a href="#technology" class="nav-link" data-target="technology"><span class="dash">–</span>Technology</a></li>
+      <li><a href="#philosophy" class="nav-link" data-target="philosophy"><span class="dash">–</span>Philosophy</a></li>
+      <li><a href="#exploring" class="nav-link" data-target="exploring"><span class="dash">–</span>Currently Exploring</a></li>
+      <li><a href="#experience" class="nav-link" data-target="experience"><span class="dash">–</span>Experience</a></li>
+      <li><a href="#contact" class="nav-link" data-target="contact"><span class="dash">–</span>Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- INTRO -->
+    <section id="intro">
+      <div class="page-header fade-up">
+        <span class="glyph">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" fill="currentColor"></path></svg>
+        </span>
+        <h1>Daniel Kariuki</h1>
+      </div>
+      <p class="page-subtitle fade-up" style="animation-delay:.05s">
+        Software Engineer &amp; Product Developer, from Kenya — building thoughtful digital products across web, mobile, backend systems, and artificial intelligence.
+      </p>
+
+      <div class="panel fade-up" style="animation-delay:.1s">
+        <div class="panel-head">
+          <h2>Introduction</h2>
+          <span class="tag"><span class="dot"></span>Available</span>
+        </div>
+        <p>I build software that turns complex problems into useful products. I care about more than writing code — I enjoy understanding the problem, designing the right solution, and turning ideas into software that is useful, scalable, maintainable, and enjoyable to use.</p>
+
+        <div class="intro-facts">
+          <div class="fact"><div class="fact-num">2+</div><div class="fact-label">Years in product &amp; engineering</div></div>
+          <div class="fact"><div class="fact-num">6</div><div class="fact-label">Core focus areas</div></div>
+          <div class="fact"><div class="fact-num">KE</div><div class="fact-label">Based in Nairobi, Kenya</div></div>
+        </div>
+
+        <div class="cta-row">
+          <a href="#work" class="btn btn-primary">View My Work</a>
+          <a href="#contact" class="btn btn-secondary">Let's Work Together</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="panel">
+        <div class="panel-head"><h2>About Me</h2></div>
+        <p>I'm a software engineer with a background in Mathematics and Computer Science and experience building digital products from idea to implementation.</p>
+        <p>My journey started with UI/UX design, where I learned to think deeply about users, interfaces, and how people interact with technology. That foundation naturally led me deeper into software engineering, where I began working across frontend, backend, databases, mobile applications, and cloud infrastructure.</p>
+        <p>Today, I enjoy working across the entire product development process — from understanding requirements and designing interfaces to architecting systems, developing APIs, integrating AI, and deploying applications. I'm particularly interested in solving problems where technology, data, and intelligent systems come together.</p>
+
+        <div class="process-line">
+          <span class="step">Understand the problem</span><span class="arrow">→</span>
+          <span class="step">Design the system</span><span class="arrow">→</span>
+          <span class="step">Build the solution</span><span class="arrow">→</span>
+          <span class="step">Create value</span>
+        </div>
+
+        <p style="margin-top:22px;">Beyond code, I'm curious about mathematics, design, psychology, and business — each shapes the way I build. Mathematics taught me to break complex problems into smaller parts, design taught me to think about people and experiences, psychology keeps me curious about why people behave the way they do, and business reminds me that technology is most valuable when it solves a meaningful problem.</p>
+        <div class="influence-row">
+          <span>Mathematics</span><span>Design</span><span>Psychology</span><span>Business</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT I DO -->
+    <section id="what-i-do">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>What I Do</h2>
+          <span class="tag">6 areas</span>
+        </div>
+        <p style="margin-bottom:22px;">I work across the full product development process — from interfaces to infrastructure.</p>
+
+        <div class="card-grid" id="services-grid"></div>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK -->
+    <section id="work">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Selected Work</h2>
+          <span class="tag">6 selected</span>
+        </div>
+        <p style="margin-bottom:22px;">A collection of problems I've solved through software, spanning different industries and problem spaces.</p>
+
+        <div class="project-list" id="projects-list"></div>
+      </div>
+    </section>
+
+    <!-- APPROACH -->
+    <section id="approach">
+      <div class="panel">
+        <div class="panel-head"><h2>My Approach</h2></div>
+        <p style="margin-bottom:8px;">Good software starts with understanding. I don't believe great products are created by jumping straight into code.</p>
+        <div class="approach-list" id="approach-list"></div>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY — Ferris Wheel -->
+    <section id="technology" class="tech-wheel-section">
+      <div class="tech-wheel-sticky">
+        <div class="tech-wheel-header">
+          <div class="eyebrow" id="wheel-eyebrow">Technology · 1 / 8</div>
+          <h2 id="wheel-title">Languages</h2>
+          <p>Scroll to spin the wheel. Each technology takes a turn at the top — highlighted in its own color.</p>
+        </div>
+
+        <div class="wheel-stage" id="wheel-stage">
+          <!-- SVG injected by JS -->
+        </div>
+
+        <div class="tech-readout">
+          <div class="readout-label">Now Highlighting</div>
+          <div class="readout-value" id="readout-value">Python</div>
+        </div>
+
+        <div class="tech-progress">
+          <div class="tech-progress-track">
+            <div class="tech-progress-fill" id="progress-fill" style="width:0%"></div>
+          </div>
+          <div class="tech-progress-meta">
+            <span><span class="meta-current" id="meta-current">Languages</span> · <span id="meta-percent">0%</span></span>
+            <span><span id="meta-in-group">1</span> / <span id="meta-in-group-total">5</span> in group</span>
+          </div>
+        </div>
+
+        <div class="tech-group-dots" id="group-dots"></div>
+      </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy">
+      <div class="panel">
+        <div class="panel-head"><h2>Engineering Philosophy</h2></div>
+        <div class="philosophy-grid" id="philosophy-grid"></div>
+      </div>
+    </section>
+
+    <!-- EXPLORING -->
+    <section id="exploring">
+      <div class="panel">
+        <div class="panel-head"><h2>Currently Exploring</h2></div>
+        <div class="card-grid two-col" id="exploring-grid"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Experience</h2>
+          <span class="tag">Scroll to trace</span>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="timeline-track"></div>
+          <div class="timeline-progress" id="timelineProgress"></div>
+          <div id="timeline-items"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="panel">
+        <div class="panel-head"><h2>Let's Build Something</h2></div>
+        <p>Have an idea, a problem, or a product you want to build? Whether it's a web application, mobile product, backend system, or AI solution, I'd love to hear about it. Let's turn the idea into something real.</p>
+
+        <div class="contact-grid" style="margin-top:22px;">
+          <a class="contact-card reveal" href="mailto:hello@danielkariuki.dev">
+            <span class="c-label">Email</span>
+            <span class="c-value">hello@danielkariuki.dev</span>
+          </a>
+          <a class="contact-card reveal" href="#" target="_blank" rel="noopener">
+            <span class="c-label">GitHub</span>
+            <span class="c-value">github.com/danielkariuki</span>
+          </a>
+          <a class="contact-card reveal" href="#" target="_blank" rel="noopener">
+            <span class="c-label">LinkedIn</span>
+            <span class="c-value">in/danielkariuki</span>
+          </a>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:hello@danielkariuki.dev">Start a Conversation</a>
+          <a class="btn btn-secondary" href="#" target="_blank" rel="noopener">Download Resume</a>
+        </div>
+      </div>
+
+      <footer>
+        <span class="footer-name">Daniel Kariuki — Software Engineer · Product Developer · Builder · Nairobi, Kenya</span>
+        <span>© 2026 Daniel Kariuki. All rights reserved.</span>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const NAV = ['intro','about','what-i-do','work','approach','technology','philosophy','exploring','experience','contact'];
+
+const SERVICES = [
+  {title:'Full-Stack Development',desc:'Complete digital products, from responsive interfaces to backend services and databases, built to be clean, maintainable, and easy to evolve.',stack:['React','Next.js','Angular','TypeScript','Django'],icon:'M16 18 22 12 16 6M8 6 2 12 8 18'},
+  {title:'Backend Engineering',desc:'APIs, business logic, authentication systems, database architectures, integrations, and backend services that power applications behind the scenes.',stack:['Python','Django REST','Django Ninja','PostgreSQL','Redis'],icon:'M5 12H2a10 10 0 0 0 20 0h-3M5 12a10 10 0 0 1 14-9.5M5 12a10 10 0 0 0 14 9.5M12 2v20'},
+  {title:'Mobile Development',desc:'Modern mobile experiences approached from both the engineering and user-experience perspectives, drawing on a UI/UX design background.',stack:['Kotlin','Jetpack Compose','Room','Hilt','Firebase'],icon:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'},
+  {title:'AI & Machine Learning',desc:'Exploring the intersection of engineering and AI — building systems that solve real organizational problems rather than just demonstrating capability.',stack:['LLMs','RAG','Embeddings','Vector Search','AI Agents'],icon:'M12 2a4 4 0 0 1 4 4v1h2a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2v1a4 4 0 0 1-8 0v-1H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h2V6a4 4 0 0 1 4-4zM12 12h.01'},
+  {title:'Systems & Database Architecture',desc:'Database structure, API architecture, and service communication designed with long-term maintainability in mind as products grow.',stack:['PostgreSQL','PostGIS','System Design','API Architecture'],icon:'M4 7h16M4 12h16M4 17h10'},
+  {title:'Cloud & DevOps',desc:'Tools and workflows that move applications from development into reliable production environments.',stack:['Docker','Nginx','AWS','DigitalOcean','CI/CD'],icon:'M17.5 19a4.5 4.5 0 0 0 0-9h-1.8A7 7 0 1 0 4 15.5M12 12v9m-3-3 3 3 3-3'}
+];
+
+const PROJECTS = [
+  {n:'01',title:'Agricultural Technology',desc:'Digital solutions designed to improve how agricultural businesses manage operations, farmers, data, payments, and day-to-day workflows — bringing together web, APIs, databases, geospatial data, and mobile into one system.',tags:['Agriculture','Digital Transformation','Payments','Geospatial Systems'],stack:['React','Next.js','Angular','Django REST','PostgreSQL','PostGIS']},
+  {n:'02',title:'LifeOS',desc:'A personal operating system that brings goals, habits, routines, tasks, progress tracking, and journaling into one connected experience — exploring how software can build consistency, not just track tasks.',tags:['Productivity','Habit Tracking','Goal Management'],stack:['Kotlin','Jetpack Compose','MVVM','Hilt','Room','Firebase']},
+  {n:'03',title:'AI Knowledge Assistant',desc:'An AI-powered knowledge system that works with information across databases, spreadsheets, PDFs, and documents, making complex organizational knowledge accessible through natural-language interaction.',tags:['RAG','Knowledge Systems','Enterprise Data'],stack:['Python','Django','LLMs','Embeddings','Vector Search','AWS']},
+  {n:'04',title:'Marketplace Applications',desc:'Marketplace concepts connecting buyers and sellers through simple digital experiences — spanning discovery, listings, transactions, authentication, and mobile, with a focus on making complex workflows feel simple.',tags:['Marketplaces','E-commerce','Mobile'],stack:['Kotlin','Jetpack Compose','React','Django','Firebase']},
+  {n:'05',title:'Business Management Systems',desc:'Platforms that bring customers, transactions, inventory, payments, reporting, and users into a centralized system — translating how an organization actually operates into software.',tags:['Business Automation','Workflow Management','Reporting'],stack:['React','Next.js','Django','PostgreSQL','Docker']},
+  {n:'06',title:'Customer Support Automation',desc:'AI-powered support systems combining conversational interfaces with backend business systems — using specialized agents to understand intent, retrieve information, and perform domain-specific actions.',tags:['AI Agents','Automation','Conversational AI'],stack:['Python','LLMs','Django','APIs']}
+];
+
+const APPROACH = [
+  {n:'01',title:'Understand',desc:'I start by understanding the problem, the users, the business requirements, and the constraints.'},
+  {n:'02',title:'Design',desc:'I translate the problem into user flows, interfaces, system architecture, data models, and technical requirements.'},
+  {n:'03',title:'Build',desc:'I turn the design into maintainable software using the right technologies and engineering practices.'},
+  {n:'04',title:'Improve',desc:'I test, analyze, iterate, and refine the product based on real requirements and feedback.'},
+  {n:'05',title:'Deliver',desc:"The goal isn't simply to finish development — it's to deliver something that works, creates value, and can grow."}
+];
+
+const TECH_GROUPS = [
+  {label:'Languages',color:'oklch(0.78 0.16 70)',items:['Python','Kotlin','TypeScript','JavaScript','SQL']},
+  {label:'Frontend',color:'oklch(0.72 0.18 145)',items:['React','Next.js','Angular','Tailwind CSS','Redux Toolkit','HTML','CSS']},
+  {label:'Backend',color:'oklch(0.70 0.17 245)',items:['Django','Django REST','Django Ninja','Node.js','NestJS','REST APIs','GraphQL']},
+  {label:'Mobile',color:'oklch(0.68 0.20 15)',items:['Kotlin','Jetpack Compose','Android SDK','Room','Hilt','Firebase']},
+  {label:'Databases',color:'oklch(0.65 0.18 295)',items:['PostgreSQL','PostGIS','MongoDB','Redis','Firestore']},
+  {label:'AI / Machine Learning',color:'oklch(0.72 0.17 195)',items:['PyTorch','NLP','LLMs','RAG','Embeddings','Vector Search','AI Agents']},
+  {label:'Cloud & DevOps',color:'oklch(0.70 0.15 105)',items:['Docker','Nginx','Gunicorn','AWS','DigitalOcean','Vercel','Linux','CI/CD']},
+  {label:'Design',color:'oklch(0.75 0.16 325)',items:['Figma','UI/UX Design','Prototyping','Design Systems']}
+];
+
+const PHILOSOPHY = [
+  {title:'Clean architecture',desc:'Systems should be structured so they remain understandable as they grow.'},
+  {title:'User experience matters',desc:"A technically impressive application isn't useful if people struggle to use it."},
+  {title:'Simplicity wins',desc:"Complex problems don't always require complicated solutions."},
+  {title:'Build for change',desc:'Requirements evolve. Good software should be able to evolve with them.'},
+  {title:'Technology serves the problem',desc:'I choose technology based on what the product needs — not because something is new or popular.'}
+];
+
+const EXPLORING = [
+  {title:'AI Engineering',desc:'Building practical AI systems using LLMs, RAG, embeddings, vector databases, and intelligent agents.'},
+  {title:'Scalable Backend Systems',desc:'Learning deeper approaches to distributed systems, architecture, performance, and reliability.'},
+  {title:'Mobile Engineering',desc:'Building richer Android experiences with Kotlin and Jetpack Compose.'},
+  {title:'Product Engineering',desc:'Exploring how engineering, design, data, and business strategy come together to create better products.'}
+];
+
+const EXPERIENCE = [
+  {role:'Product Developer',period:'May 2024 — Present',desc:'I design and develop digital products across web, mobile, and backend systems, taking ideas from requirements and prototypes through implementation and deployment.',bullets:[
+    'Build responsive web applications using React, Next.js, Angular, and TypeScript.',
+    'Develop backend services and REST APIs using Python, Django, and Django REST Framework.',
+    'Design and work with relational databases including PostgreSQL and PostGIS.',
+    'Develop mobile applications and features using Kotlin, Jetpack Compose, Room, Hilt, and Firebase.',
+    'Integrate frontend applications with backend services, APIs, databases, and third-party services.',
+    'Build AI-powered features using LLMs, RAG, embeddings, vector search, and AI agents.',
+    'Work across product architecture, development, testing, deployment, and technical problem-solving.',
+    'Translate business and user requirements into practical, scalable technical solutions.'
+  ]},
+  {role:'UI/UX Designer',period:'Feb 2023 — Apr 2024',desc:'I designed user experiences and interfaces for web and mobile products, combining visual design with usability and product requirements.',bullets:[
+    'Designed clean, intuitive interfaces for web and mobile applications.',
+    'Created wireframes, prototypes, user flows, and high-fidelity designs using Figma, Sketch, and Adobe XD.',
+    'Conducted user research and usability testing to improve product experiences.',
+    'Designed responsive interfaces across different screen sizes and platforms.',
+    'Created interactive prototypes and proof-of-concepts using HTML, Angular, and React.',
+    'Collaborated with developers, stakeholders, sales teams, and users to translate requirements into effective product designs.',
+    'Maintained a strong focus on usability, accessibility, consistency, and user experience.'
+  ]}
+];
+
+/* ============================================================
+   RENDER DYNAMIC CONTENT
+   ============================================================ */
+function renderServices(){
+  const grid = document.getElementById('services-grid');
+  grid.innerHTML = SERVICES.map(s => `
+    <div class="depth-card reveal">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${s.icon}"></path></svg>
+      </div>
+      <h3>${s.title}</h3>
+      <p>${s.desc}</p>
+      <div class="stack">${s.stack.map(t => `<span>${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function renderProjects(){
+  const list = document.getElementById('projects-list');
+  list.innerHTML = PROJECTS.map(p => `
+    <div class="project reveal">
+      <div class="project-num">${p.n}</div>
+      <div>
+        <h3>${p.title}</h3>
+        <p>${p.desc}</p>
+        <div class="project-tagrow">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+        <div class="stack">${p.stack.map(t => `<span>${t}</span>`).join('')}</div>
+      </div>
+      <a class="project-link" href="#" aria-label="View project">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+    </div>
+  `).join('');
+}
+
+function renderApproach(){
+  const list = document.getElementById('approach-list');
+  list.innerHTML = APPROACH.map(a => `
+    <div class="approach-item reveal">
+      <div class="approach-num">${a.n}</div>
+      <div><h3>${a.title}</h3><p>${a.desc}</p></div>
+    </div>
+  `).join('');
+}
+
+function renderPhilosophy(){
+  const grid = document.getElementById('philosophy-grid');
+  grid.innerHTML = PHILOSOPHY.map(p => `
+    <div class="phil-card reveal">
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+    </div>
+  `).join('');
+}
+
+function renderExploring(){
+  const grid = document.getElementById('exploring-grid');
+  grid.innerHTML = EXPLORING.map(e => `
+    <div class="depth-card reveal">
+      <h3>${e.title}</h3>
+      <p>${e.desc}</p>
+    </div>
+  `).join('');
+}
+
+function renderExperience(){
+  const wrap = document.getElementById('timeline-items');
+  wrap.innerHTML = EXPERIENCE.map(exp => `
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-head"><span class="t-role">${exp.role}</span><span class="t-period">${exp.period}</span></div>
+      <p class="t-desc">${exp.desc}</p>
+      <ul class="t-bullets">${exp.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+}
+
+function renderGroupDots(){
+  const dots = document.getElementById('group-dots');
+  dots.innerHTML = TECH_GROUPS.map((g, i) => `<span class="tech-group-dot ${i===0?'active':''}" data-idx="${i}"></span>`).join('');
+}
+
+/* ============================================================
+   FERRIS WHEEL SVG
+   ============================================================ */
+const VB = 800, CX = 400, CY = 400, RIM_R = 265;
+const uid = 'fw';
+
+function buildWheelSVG(color, items, activeIdx){
+  const cabinCount = items.length;
+  const anglePerItem = cabinCount > 0 ? 360 / cabinCount : 360;
+
+  const bulbs = Array.from({length:12}, (_, i) => {
+    const angle = (i / 12) * 360;
+    const angleRad = (angle * Math.PI) / 180;
+    const r = 270;
+    const x = CX + r * Math.sin(angleRad);
+    const y = CY - r * Math.cos(angleRad);
+    const colorCycle = ['#ffffff','#00f0ff','#ff007f'];
+    return {x, y, fill: colorCycle[i % 3]};
+  });
+
+  const cabinPositions = items.map((_, i) => {
+    const angleRad = (i * anglePerItem * Math.PI) / 180;
+    return {x: CX + RIM_R * Math.sin(angleRad), y: CY - RIM_R * Math.cos(angleRad)};
+  });
+
+  const spokes = Array.from({length:cabinCount}, (_, i) =>
+    `<use href="#${uid}-spokePair" transform="rotate(${i * anglePerItem} ${CX} ${CY})"/>`
+  ).join('');
+
+  const cabins = items.map((item, i) => {
+    const pos = cabinPositions[i];
+    if (!pos) return '';
+    const isActive = i === activeIdx;
+    const cabinColor = isActive ? color : 'var(--bg-light)';
+    const labelWidth = item.length * 8.4 + 28;
+    const halo = isActive ? `
+      <circle cx="0" cy="20" r="50" fill="${color}" opacity="0.18" filter="url(#${uid}-glow)">
+        <animate attributeName="r" values="45;55;45" dur="1.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.15;0.3;0.15" dur="1.8s" repeatCount="indefinite"/>
+      </circle>` : '';
+    const labelFilter = isActive ? `filter="drop-shadow(0 2px 8px ${color}80)"` : '';
+    const strokeAttr = isActive ? `stroke="${color}"` : '';
+    return `
+      <g transform="translate(${pos.x} ${pos.y})" data-cabin-idx="${i}">
+        <g data-cabin-rotor="${i}">
+          ${halo}
+          <use href="#${uid}-cabin" fill="${cabinColor}" ${isActive ? `style="filter:drop-shadow(0 0 10px ${color})"` : ''}/>
+          <g transform="translate(0, 75)">
+            <rect x="${-(labelWidth/2)}" y="-10" width="${labelWidth}" height="22" rx="11"
+              fill="${isActive ? color : 'var(--bg-light)'}" ${strokeAttr} stroke-width="1" ${labelFilter}/>
+            <text x="0" y="5" text-anchor="middle" font-size="12"
+              font-family="var(--font-mono), monospace" font-weight="${isActive?'700':'500'}"
+              fill="${isActive ? '#0b0b0d' : 'var(--text)'}">${item}</text>
+          </g>
+        </g>
+      </g>`;
+  }).join('');
+
+  const bulbEls = bulbs.map((b, i) => `
+    <circle cx="${b.x}" cy="${b.y}" r="3" fill="${b.fill}" opacity="0.85">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" begin="${i*0.15}s" repeatCount="indefinite"/>
+    </circle>
+  `).join('');
+
+  return `
+    <svg viewBox="0 0 800 800" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible;">
+      <defs>
+        <linearGradient id="${uid}-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--text)" stop-opacity="0.95"/>
+          <stop offset="50%" stop-color="var(--text-muted)"/>
+          <stop offset="100%" stop-color="var(--text-faint)"/>
+        </linearGradient>
+        <linearGradient id="${uid}-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="${color}" stop-opacity="1"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.8"/>
+        </linearGradient>
+        <filter id="${uid}-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+        <g id="${uid}-cabin">
+          <line x1="0" y1="-15" x2="0" y2="20" stroke="url(#${uid}-steel)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="0" cy="20" r="3" fill="var(--text-faint)"/>
+          <path d="M -22 20 Q 0 8 22 20 Z" fill="var(--text)"/>
+          <path d="M -22 20 L 22 20 L 18 50 Q 0 55 -18 50 Z"/>
+          <path d="M -15 24 L 15 24 L 13 36 L -13 36 Z" fill="#ffffff" opacity="0.7"/>
+          <path d="M -12 40 L 12 40 L 10 48 L -10 48 Z" fill="#ffffff" opacity="0.4"/>
+        </g>
+        <g id="${uid}-spokePair">
+          <line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - RIM_R}" stroke="url(#${uid}-steel)" stroke-width="2" opacity="0.6"/>
+          <line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - RIM_R}" stroke="${color}" stroke-width="1" filter="url(#${uid}-glow)" opacity="0.5"/>
+        </g>
+      </defs>
+
+      <!-- Support legs (fixed) -->
+      <g>
+        <line x1="${CX}" y1="${CY}" x2="${CX-150}" y2="740" stroke="url(#${uid}-steel)" stroke-width="12" stroke-linecap="round"/>
+        <line x1="${CX}" y1="${CY}" x2="${CX-150}" y2="740" stroke="${color}" stroke-width="3" filter="url(#${uid}-glow)" opacity="0.3"/>
+        <line x1="${CX}" y1="${CY}" x2="${CX+150}" y2="740" stroke="url(#${uid}-steel)" stroke-width="12" stroke-linecap="round"/>
+        <line x1="${CX}" y1="${CY}" x2="${CX+150}" y2="740" stroke="${color}" stroke-width="3" filter="url(#${uid}-glow)" opacity="0.3"/>
+        <line x1="${CX}" y1="${CY}" x2="${CX}" y2="740" stroke="url(#${uid}-steel)" stroke-width="6" opacity="0.4"/>
+      </g>
+
+      <!-- Rotating wheel -->
+      <g id="${uid}-wheelGroup">
+        <circle cx="${CX}" cy="${CY}" r="90" fill="none" stroke="url(#${uid}-steel)" stroke-width="3" opacity="0.5"/>
+        <circle cx="${CX}" cy="${CY}" r="180" fill="none" stroke="url(#${uid}-steel)" stroke-width="4" opacity="0.6"/>
+        <circle cx="${CX}" cy="${CY}" r="180" fill="none" stroke="${color}" stroke-width="1" filter="url(#${uid}-glow)" opacity="0.4"/>
+        ${spokes}
+        <circle cx="${CX}" cy="${CY}" r="${RIM_R}" fill="none" stroke="url(#${uid}-steel)" stroke-width="5"/>
+        <circle cx="${CX}" cy="${CY}" r="${RIM_R+10}" fill="none" stroke="url(#${uid}-steel)" stroke-width="7"/>
+        <circle cx="${CX}" cy="${CY}" r="${RIM_R+5}" fill="none" stroke="url(#${uid}-rim)" stroke-width="3" filter="url(#${uid}-glow)" opacity="0.9"/>
+        <circle cx="${CX}" cy="${CY}" r="${RIM_R+10}" fill="none" stroke="var(--text)" stroke-width="1" opacity="0.5"/>
+        <g filter="url(#${uid}-glow)">${bulbEls}</g>
+        ${cabins}
+      </g>
+
+      <!-- Center hub (fixed) -->
+      <g>
+        <circle cx="${CX}" cy="${CY}" r="42" fill="url(#${uid}-steel)" stroke="var(--text-faint)" stroke-width="2"/>
+        <circle cx="${CX}" cy="${CY}" r="22" fill="var(--bg-dark)"/>
+        <circle cx="${CX}" cy="${CY}" r="10" fill="${color}" filter="url(#${uid}-glow)">
+          <animate attributeName="r" values="9;12;9" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="${CX}" cy="${CY}" r="4" fill="#ffffff"/>
+      </g>
+
+      <!-- Ground -->
+      <g>
+        <rect x="0" y="740" width="800" height="60" fill="var(--bg-dark)"/>
+        <path d="M 240 740 L 320 740 L 310 720 L 250 720 Z" fill="var(--bg)"/>
+        <path d="M 480 740 L 560 740 L 550 720 L 490 720 Z" fill="var(--bg)"/>
+        <line x1="0" y1="740" x2="800" y2="740" stroke="${color}" stroke-width="2" opacity="0.4" filter="url(#${uid}-glow)"/>
+      </g>
+    </svg>`;
+}
+
+/* ============================================================
+   FERRIS WHEEL STATE + SCROLL HANDLER
+   ============================================================ */
+let wheelGroupEl = null;
+let cabinRotors = [];
+let currentGroupIdx = 0;
+let currentActiveIdx = 0;
+
+function rebuildWheel(groupIdx, activeIdx){
+  const group = TECH_GROUPS[groupIdx];
+  const stage = document.getElementById('wheel-stage');
+  stage.innerHTML = buildWheelSVG(group.color, group.items, activeIdx);
+  wheelGroupEl = stage.querySelector(`#${uid}-wheelGroup`);
+  cabinRotors = Array.from(stage.querySelectorAll('[data-cabin-rotor]'));
+  // Update header, readout, dots, progress meta
+  document.getElementById('wheel-eyebrow').textContent = `Technology · ${groupIdx+1} / ${TECH_GROUPS.length}`;
+  document.getElementById('wheel-title').textContent = group.label;
+  document.getElementById('readout-value').textContent = group.items[activeIdx] || '';
+  document.getElementById('readout-value').style.color = group.color;
+  document.getElementById('meta-current').textContent = group.label;
+  document.getElementById('meta-in-group').textContent = activeIdx + 1;
+  document.getElementById('meta-in-group-total').textContent = group.items.length;
+  // Update dots
+  document.querySelectorAll('.tech-group-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === groupIdx);
+    if (i === groupIdx) d.style.background = group.color;
+    else d.style.background = '';
+  });
+}
+
+function setWheelSectionHeight(){
+  const section = document.getElementById('technology');
+  if (!section) return;
+  const heights = TECH_GROUPS.length + 2; // 2 extra viewports for intro/outro
+  section.style.height = (heights * window.innerHeight) + 'px';
+}
+
+function updateWheel(){
+  const section = document.getElementById('technology');
+  if (!section) return;
+  const rect = section.getBoundingClientRect();
+  const vh = window.innerHeight;
+  const totalScroll = section.offsetHeight - vh;
+  let scrolled = -rect.top;
+  scrolled = Math.max(0, Math.min(scrolled, totalScroll));
+  const p = totalScroll > 0 ? scrolled / totalScroll : 0;
+
+  const groupCount = TECH_GROUPS.length;
+  const effectiveP = Math.max(0, (p - 0.04) / 0.96);
+  const groupFloat = effectiveP * groupCount;
+  const gi = Math.min(groupCount - 1, Math.max(0, Math.floor(groupFloat)));
+  const lp = groupFloat - gi;
+
+  // Rebuild wheel only when group changes
+  if (gi !== currentGroupIdx){
+    currentGroupIdx = gi;
+    currentActiveIdx = 0;
+    rebuildWheel(gi, 0);
+  }
+
+  const currentGroup = TECH_GROUPS[gi];
+  const itemCount = currentGroup.items.length;
+  const anglePerItem = 360 / itemCount;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const continuousRotation = reduceMotion ? -currentActiveIdx * anglePerItem : lp * 360;
+
+  const rawActiveIdx = Math.round(-continuousRotation / anglePerItem);
+  const activeIdx = ((rawActiveIdx % itemCount) + itemCount) % itemCount;
+
+  if (activeIdx !== currentActiveIdx){
+    currentActiveIdx = activeIdx;
+    // Update only the active state + label (don't rebuild the whole SVG)
+    updateActiveCabin(activeIdx, currentGroup);
+  }
+
+  // Rotate wheel group
+  if (wheelGroupEl){
+    const rot = reduceMotion ? -activeIdx * anglePerItem : continuousRotation;
+    wheelGroupEl.setAttribute('transform', `rotate(${rot} ${CX} ${CY})`);
+  }
+
+  // Counter-rotate cabins
+  if (!reduceMotion){
+    for (let i = 0; i < cabinRotors.length; i++){
+      const el = cabinRotors[i];
+      if (!el) continue;
+      const baseAngle = i * anglePerItem;
+      el.setAttribute('transform', `rotate(${baseAngle - continuousRotation})`);
+    }
+  }
+
+  // Update progress
+  const progressPct = Math.max(0, Math.min(100, p * 100));
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = progressPct + '%';
+  fill.style.background = `linear-gradient(90deg, ${currentGroup.color}, color-mix(in oklab, ${currentGroup.color} 60%, #f59e0b))`;
+  document.getElementById('meta-percent').textContent = Math.round(progressPct) + '%';
+}
+
+function updateActiveCabin(activeIdx, group){
+  const stage = document.getElementById('wheel-stage');
+  const color = group.color;
+  stage.querySelectorAll('[data-cabin-idx]').forEach((cabinG, i) => {
+    const isActive = i === activeIdx;
+    const halo = cabinG.querySelector('circle[opacity="0.18"]');
+    const useEl = cabinG.querySelector('use');
+    const rect = cabinG.querySelector('rect');
+    const text = cabinG.querySelector('text');
+    if (isActive){
+      if (!halo){
+        const haloEl = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        haloEl.setAttribute('cx', '0');
+        haloEl.setAttribute('cy', '20');
+        haloEl.setAttribute('r', '50');
+        haloEl.setAttribute('fill', color);
+        haloEl.setAttribute('opacity', '0.18');
+        haloEl.setAttribute('filter', `url(#${uid}-glow)`);
+        const anim1 = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+        anim1.setAttribute('attributeName', 'r');
+        anim1.setAttribute('values', '45;55;45');
+        anim1.setAttribute('dur', '1.8s');
+        anim1.setAttribute('repeatCount', 'indefinite');
+        const anim2 = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+        anim2.setAttribute('attributeName', 'opacity');
+        anim2.setAttribute('values', '0.15;0.3;0.15');
+        anim2.setAttribute('dur', '1.8s');
+        anim2.setAttribute('repeatCount', 'indefinite');
+        haloEl.appendChild(anim1);
+        haloEl.appendChild(anim2);
+        cabinG.querySelector('[data-cabin-rotor]').insertBefore(haloEl, useEl);
+      }
+      if (useEl){
+        useEl.setAttribute('fill', color);
+        useEl.style.filter = `drop-shadow(0 0 10px ${color})`;
+      }
+      if (rect){
+        rect.setAttribute('fill', color);
+        rect.setAttribute('stroke', color);
+        rect.style.filter = `drop-shadow(0 2px 8px ${color}80)`;
+      }
+      if (text){
+        text.setAttribute('fill', '#0b0b0d');
+        text.setAttribute('font-weight', '700');
+      }
+    } else {
+      if (halo) halo.remove();
+      if (useEl){
+        useEl.setAttribute('fill', 'var(--bg-light)');
+        useEl.style.filter = '';
+      }
+      if (rect){
+        rect.setAttribute('fill', 'var(--bg-light)');
+        rect.removeAttribute('stroke');
+        rect.style.filter = '';
+      }
+      if (text){
+        text.setAttribute('fill', 'var(--text)');
+        text.setAttribute('font-weight', '500');
+      }
+    }
+  });
+  // Update readout
+  document.getElementById('readout-value').textContent = group.items[activeIdx] || '';
+  document.getElementById('meta-in-group').textContent = activeIdx + 1;
+}
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+function applyTheme(isLight){
+  document.body.classList.toggle('light', isLight);
+  localStorage.setItem('dk-theme', isLight ? 'light' : 'dark');
+  const icon = document.getElementById('themeIcon');
+  if (isLight){
+    icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>';
+  }
+}
+
+/* ============================================================
+   MOBILE MENU
+   ============================================================ */
+function openMobileMenu(){
+  document.getElementById('mobileMenu').classList.add('open');
+  document.getElementById('menuOverlay').classList.add('open');
+  document.getElementById('menuToggle').setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('open');
+  document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+/* ============================================================
+   SCROLL-SPY
+   ============================================================ */
+function setupScrollSpy(){
+  const allNavLinks = document.querySelectorAll('.nav-link');
+  const sections = NAV.map(id => document.getElementById(id)).filter(Boolean);
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter(e => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visible[0]){
+      const id = visible[0].target.id;
+      allNavLinks.forEach(link => link.classList.toggle('active', link.dataset.target === id));
+    }
+  }, {rootMargin: '-40% 0px -50% 0px', threshold: 0});
+  sections.forEach(s => observer.observe(s));
+}
+
+/* ============================================================
+   TIMELINE TRACE
+   ============================================================ */
+function updateTimeline(){
+  const timeline = document.getElementById('timeline');
+  if (!timeline) return;
+  const rect = timeline.getBoundingClientRect();
+  const triggerLine = window.innerHeight * 0.55;
+  let progressPx = triggerLine - rect.top;
+  progressPx = Math.max(0, Math.min(progressPx, rect.height));
+  document.getElementById('timelineProgress').style.height = progressPx + 'px';
+  const items = timeline.querySelectorAll('.t-item');
+  items.forEach(item => {
+    const dotY = item.getBoundingClientRect().top + 6;
+    item.classList.toggle('active', dotY < triggerLine);
+  });
+}
+
+/* ============================================================
+   REVEAL ON SCROLL
+   ============================================================ */
+function setupReveal(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll('.reveal');
+  if (reduceMotion){
+    els.forEach(el => el.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {rootMargin: '0px 0px -10% 0px', threshold: 0.08});
+  els.forEach(el => io.observe(el));
+}
+
+/* ============================================================
+   SMOOTH SCROLL NAV
+   ============================================================ */
+function setupNavClicks(){
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = link.dataset.target;
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      closeMobileMenu();
+    });
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Render dynamic content
+  renderServices();
+  renderProjects();
+  renderApproach();
+  renderPhilosophy();
+  renderExploring();
+  renderExperience();
+  renderGroupDots();
+  rebuildWheel(0, 0);
+  setWheelSectionHeight();
+
+  // Theme
+  const savedTheme = localStorage.getItem('dk-theme');
+  applyTheme(savedTheme === 'light');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    applyTheme(!document.body.classList.contains('light'));
+  });
+
+  // Mobile menu
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    const isOpen = document.getElementById('mobileMenu').classList.contains('open');
+    isOpen ? closeMobileMenu() : openMobileMenu();
+  });
+  document.getElementById('menuOverlay').addEventListener('click', closeMobileMenu);
+
+  // Nav clicks
+  setupNavClicks();
+
+  // Scroll-spy
+  setupScrollSpy();
+
+  // Reveal
+  setupReveal();
+
+  // Scroll handlers
+  let ticking = false;
+  const onScroll = () => {
+    if (!ticking){
+      requestAnimationFrame(() => {
+        updateWheel();
+        updateTimeline();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  };
+  window.addEventListener('scroll', onScroll, {passive: true});
+  window.addEventListener('resize', () => { setWheelSectionHeight(); updateWheel(); updateTimeline(); });
+  updateWheel();
+  updateTimeline();
+});
+</script>
+</body>
 </html>
