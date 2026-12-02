@@ -3,6 +3,7 @@ name: Deploy 3D Portfolio to GitHub Pages
 on:
   push:
     branches:
+      - site
       - main
   workflow_dispatch:
 
