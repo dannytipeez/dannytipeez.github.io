@@ -687,6 +687,7 @@ export function buildPortfolioSheets(data) {
         ctx.stroke();
       }
 
+      ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(255, 232, 178, 0.92)';
       ctx.font = '700 17px "Cinzel", Georgia, serif';
       ctx.fillText(`${proj.category.toUpperCase()}  •  ${proj.status.toUpperCase()}`, lx + 34, y + 52);
@@ -864,7 +865,7 @@ export function buildPortfolioSheets(data) {
 
     ctx.fillStyle = '#2b1810';
     ctx.font = 'italic 700 30px "Cormorant Garamond", Georgia, serif';
-    wrapText(ctx, `“${data.philosophy.mantra}”`, lx + 34, boxY + 78, maxW - 68, 38);
+    wrapText(ctx, `“${data.philosophy.mantra}”`, PAGE_W / 2, boxY + 78, maxW - 68, 38);
   });
 
   // PAGE 10 — 08. Currently Exploring
