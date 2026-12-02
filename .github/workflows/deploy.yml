@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - site
-      - main
   workflow_dispatch:
 
 permissions:
