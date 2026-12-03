@@ -1,4 +1,4 @@
- bv/**
+/**
  * Blog Storage & Image Upload Service
  * Supports:
  *  1. Supabase (Free PostgreSQL DB + Free 1GB Image Storage via native REST API)
