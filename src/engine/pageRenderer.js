@@ -811,105 +811,88 @@ export function buildPortfolioSheets(data) {
     wrapText(ctx, data.beyondTech.closing, lx, PAGE_H - 186, maxW, 30);
   });
 
-  // PAGE 09 — 07. My Thoughts about Life (Dark Bento Blog Preview inside the Book)
+  // PAGE 09 — 07. My Thoughts about Life (Warm Book-Colored Bento Blog Preview)
   const page09_Blog = makeCanvasPage((ctx, hotspots) => {
-    // Rich dark obsidian bento portal nested right on Page 09 of the antique book!
-    ctx.fillStyle = '#09090b';
-    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+    drawParchmentBackground(ctx, false, 9);
+    drawRunningHeaderFooter(ctx, '07 • My Thoughts about Life', '09', false);
 
-    // Subtle spine gutter shadow on left edge
-    const g = ctx.createLinearGradient(0, 0, 90, 0);
-    g.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 90, PAGE_H);
+    const lx = 96;
+    const maxW = PAGE_W - 192;
 
-    // Hairline subtle frame
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(56, 56, PAGE_W - 112, PAGE_H - 112);
-
-    const lx = 88;
-    const maxW = PAGE_W - 176;
-
-    // Top Header matching the dark bento blog
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#e6c67c';
-    ctx.font = '600 17px "Cinzel", Georgia, serif';
-    ctx.fillText('07 • BLOG & JOURNAL', lx, 118);
+    ctx.fillStyle = '#8b4628';
+    ctx.font = '700 17px "Cinzel", Georgia, serif';
+    ctx.fillText('07. BLOG & JOURNAL', lx, 166);
 
-    ctx.fillStyle = '#f4f4f6';
-    ctx.font = '700 42px "Inter", sans-serif';
-    ctx.fillText(data.blog.sectionTitle, lx, 174);
+    ctx.fillStyle = '#2b1810';
+    ctx.font = '700 40px "Cinzel", Georgia, serif';
+    ctx.fillText(data.blog.sectionTitle, lx, 214);
 
-    ctx.fillStyle = '#8b8b96';
-    ctx.font = '400 22px "Inter", sans-serif';
-    ctx.fillText(data.blog.tagline, lx, 214);
+    ctx.fillStyle = '#6c4f33';
+    ctx.font = 'italic 22px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(data.blog.tagline, lx, 248);
 
     const posts = data.blog.posts;
-    const drawDotGrid = (x, y, w, h) => {
-      ctx.fillStyle = '#0c0c10';
+    const drawWarmDotGrid = (x, y, w, h) => {
+      ctx.fillStyle = '#efe5ce';
       drawRoundedRect(ctx, x, y, w, h, 10);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.11)';
-      for (let gx = x + 18; gx < x + w - 10; gx += 24) {
-        for (let gy = y + 18; gy < y + h - 10; gy += 24) {
+      ctx.fillStyle = 'rgba(115, 76, 38, 0.16)';
+      for (let gx = x + 16; gx < x + w - 10; gx += 22) {
+        for (let gy = y + 16; gy < y + h - 10; gy += 22) {
           ctx.fillRect(gx, gy, 2, 2);
         }
       }
     };
 
-    // Asymmetric 4-Card Bento Preview (Top 2x grid + Bottom full-width code card)
-    const gap = 20;
+    const gap = 18;
     const col1W = Math.floor(maxW * 0.46);
     const col2W = maxW - col1W - gap;
-    const topY = 250;
-    const tallH = 610;
+    const topY = 274;
+    const tallH = 590;
     const halfH = (tallH - gap) / 2;
 
-    // CARD 1 (Left Tall: My Philosophy with Isometric Cubes)
+    // CARD 1 (Left Tall: My Philosophy with Isometric Layers)
     if (posts[0]) {
-      ctx.fillStyle = '#131317';
-      drawRoundedRect(ctx, lx, topY, col1W, tallH, 16);
+      ctx.fillStyle = '#fbf6ea';
+      drawRoundedRect(ctx, lx, topY, col1W, tallH, 14);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.strokeStyle = 'rgba(125, 82, 42, 0.28)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      drawDotGrid(lx + 14, topY + 14, col1W - 28, 340);
-
-      // Mini isometric layers
-      [110, 200, 290].forEach((ly, i) => {
+      drawWarmDotGrid(lx + 14, topY + 14, col1W - 28, 326);
+      [104, 190, 276].forEach((ly, i) => {
         const cx = lx + col1W / 2;
         const cy = topY + ly;
-        ctx.strokeStyle = i === 0 ? posts[0].color : 'rgba(255,255,255,0.28)';
+        ctx.strokeStyle = i === 0 ? '#a83c24' : 'rgba(92, 56, 34, 0.42)';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(cx, cy - 34);
-        ctx.lineTo(cx + 88, cy);
-        ctx.lineTo(cx, cy + 34);
-        ctx.lineTo(cx - 88, cy);
+        ctx.moveTo(cx, cy - 30);
+        ctx.lineTo(cx + 82, cy);
+        ctx.lineTo(cx, cy + 30);
+        ctx.lineTo(cx - 82, cy);
         ctx.closePath();
         ctx.stroke();
       });
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = posts[0].color;
+      ctx.fillStyle = '#a83c24';
       ctx.beginPath();
-      ctx.arc(lx + 28, topY + 392, 6, 0, Math.PI * 2);
+      ctx.arc(lx + 26, topY + 374, 5.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#a1a1aa';
-      ctx.font = '600 18px "Inter", sans-serif';
-      ctx.fillText(`${posts[0].category} · ${posts[0].readTime}`, lx + 44, topY + 398);
+      ctx.fillStyle = '#785b42';
+      ctx.font = '600 17px "Inter", sans-serif';
+      ctx.fillText(`${posts[0].category} · ${posts[0].readTime}`, lx + 40, topY + 380);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 28px "Inter", sans-serif';
-      let ty = wrapText(ctx, posts[0].title, lx + 22, topY + 442, col1W - 44, 34);
+      ctx.fillStyle = '#2b1810';
+      ctx.font = '700 26px "Inter", sans-serif';
+      let ty = wrapText(ctx, posts[0].title, lx + 20, topY + 422, col1W - 40, 32);
 
-      ctx.fillStyle = '#8b8b96';
-      ctx.font = '400 20px "Inter", sans-serif';
-      wrapText(ctx, posts[0].excerpt, lx + 22, ty + 8, col1W - 44, 27);
+      ctx.fillStyle = '#6c4f33';
+      ctx.font = '400 19px "Inter", sans-serif';
+      wrapText(ctx, posts[0].excerpt, lx + 20, ty + 8, col1W - 40, 26);
 
       addHotspot(hotspots, {
         id: `blog-post-${posts[0].id}`,
@@ -926,34 +909,33 @@ export function buildPortfolioSheets(data) {
     // CARD 2 (Top Right: Curve Graph)
     const rX = lx + col1W + gap;
     if (posts[1]) {
-      ctx.fillStyle = '#131317';
-      drawRoundedRect(ctx, rX, topY, col2W, halfH, 16);
+      ctx.fillStyle = '#fbf6ea';
+      drawRoundedRect(ctx, rX, topY, col2W, halfH, 14);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.strokeStyle = 'rgba(125, 82, 42, 0.28)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      drawDotGrid(rX + 14, topY + 14, col2W - 28, 134);
-      // Mini curve
-      ctx.strokeStyle = posts[1].color;
+      drawWarmDotGrid(rX + 14, topY + 14, col2W - 28, 128);
+      ctx.strokeStyle = '#1e6b58';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(rX + 34, topY + 124);
-      ctx.bezierCurveTo(rX + 140, topY + 120, rX + 165, topY + 42, rX + col2W - 42, topY + 46);
+      ctx.moveTo(rX + 32, topY + 118);
+      ctx.bezierCurveTo(rX + 130, topY + 114, rX + 160, topY + 40, rX + col2W - 38, topY + 44);
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = posts[1].color;
+      ctx.fillStyle = '#1e6b58';
       ctx.beginPath();
-      ctx.arc(rX + 28, topY + 182, 5.5, 0, Math.PI * 2);
+      ctx.arc(rX + 26, topY + 174, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#a1a1aa';
-      ctx.font = '600 17px "Inter", sans-serif';
-      ctx.fillText(`${posts[1].category} · ${posts[1].readTime}`, rX + 42, topY + 188);
+      ctx.fillStyle = '#785b42';
+      ctx.font = '600 16px "Inter", sans-serif';
+      ctx.fillText(`${posts[1].category} · ${posts[1].readTime}`, rX + 40, topY + 180);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 24px "Inter", sans-serif';
-      wrapText(ctx, posts[1].title, rX + 22, topY + 226, col2W - 44, 30);
+      ctx.fillStyle = '#2b1810';
+      ctx.font = '700 23px "Inter", sans-serif';
+      wrapText(ctx, posts[1].title, rX + 20, topY + 216, col2W - 40, 29);
 
       addHotspot(hotspots, {
         id: `blog-post-${posts[1].id}`,
@@ -970,36 +952,36 @@ export function buildPortfolioSheets(data) {
     // CARD 3 (Mid Right: Vector Bezier)
     const midY = topY + halfH + gap;
     if (posts[2]) {
-      ctx.fillStyle = '#131317';
-      drawRoundedRect(ctx, rX, midY, col2W, halfH, 16);
+      ctx.fillStyle = '#fbf6ea';
+      drawRoundedRect(ctx, rX, midY, col2W, halfH, 14);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.strokeStyle = 'rgba(125, 82, 42, 0.28)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      drawDotGrid(rX + 14, midY + 14, col2W - 28, 134);
-      ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+      drawWarmDotGrid(rX + 14, midY + 14, col2W - 28, 128);
+      ctx.strokeStyle = 'rgba(92, 56, 34, 0.35)';
       ctx.lineWidth = 1.4;
-      ctx.strokeRect(rX + 110, midY + 34, col2W - 220, 92);
-      ctx.strokeStyle = posts[2].color;
+      ctx.strokeRect(rX + 104, midY + 32, col2W - 208, 86);
+      ctx.strokeStyle = '#6b4ba3';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(rX + 128, midY + 112);
-      ctx.bezierCurveTo(rX + 165, midY + 42, rX + col2W - 165, midY + 118, rX + col2W - 128, midY + 46);
+      ctx.moveTo(rX + 120, midY + 106);
+      ctx.bezierCurveTo(rX + 158, midY + 38, rX + col2W - 158, midY + 110, rX + col2W - 120, midY + 42);
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = posts[2].color;
+      ctx.fillStyle = '#6b4ba3';
       ctx.beginPath();
-      ctx.arc(rX + 28, midY + 182, 5.5, 0, Math.PI * 2);
+      ctx.arc(rX + 26, midY + 174, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#a1a1aa';
-      ctx.font = '600 17px "Inter", sans-serif';
-      ctx.fillText(`${posts[2].category} · ${posts[2].readTime}`, rX + 42, midY + 188);
+      ctx.fillStyle = '#785b42';
+      ctx.font = '600 16px "Inter", sans-serif';
+      ctx.fillText(`${posts[2].category} · ${posts[2].readTime}`, rX + 40, midY + 180);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 24px "Inter", sans-serif';
-      wrapText(ctx, posts[2].title, rX + 22, midY + 226, col2W - 44, 30);
+      ctx.fillStyle = '#2b1810';
+      ctx.font = '700 23px "Inter", sans-serif';
+      wrapText(ctx, posts[2].title, rX + 20, midY + 216, col2W - 40, 29);
 
       addHotspot(hotspots, {
         id: `blog-post-${posts[2].id}`,
@@ -1013,47 +995,44 @@ export function buildPortfolioSheets(data) {
       });
     }
 
-    // CARD 4 (Bottom Wide: Text Left + Syntax-Highlighted Code Window Right)
+    // CARD 4 (Bottom Wide: Text Left + Code Window Right)
     const botY = topY + tallH + gap;
     const botH = 266;
     if (posts[3]) {
-      ctx.fillStyle = '#131317';
-      drawRoundedRect(ctx, lx, botY, maxW, botH, 16);
+      ctx.fillStyle = '#fbf6ea';
+      drawRoundedRect(ctx, lx, botY, maxW, botH, 14);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.strokeStyle = 'rgba(125, 82, 42, 0.28)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = posts[3].color;
+      ctx.fillStyle = '#285796';
       ctx.beginPath();
-      ctx.arc(lx + 28, botY + 52, 5.5, 0, Math.PI * 2);
+      ctx.arc(lx + 26, botY + 50, 5.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#785b42';
+      ctx.font = '600 16px "Inter", sans-serif';
+      ctx.fillText(`${posts[3].category} · ${posts[3].readTime}`, lx + 40, botY + 56);
+
+      ctx.fillStyle = '#2b1810';
+      ctx.font = '700 25px "Inter", sans-serif';
+      let ty = wrapText(ctx, posts[3].title, lx + 22, botY + 98, col1W - 22, 31);
+
+      ctx.fillStyle = '#6c4f33';
+      ctx.font = '400 18px "Inter", sans-serif';
+      wrapText(ctx, posts[3].excerpt, lx + 22, ty + 8, col1W - 22, 25);
+
+      const cwX = lx + col1W + 16;
+      const cwW = maxW - col1W - 32;
+      drawWarmDotGrid(cwX, botY + 14, cwW, botH - 28);
+      ctx.fillStyle = '#15151a';
+      drawRoundedRect(ctx, cwX + 12, botY + 28, cwW - 24, botH - 56, 10);
+      ctx.fill();
+
       ctx.fillStyle = '#a1a1aa';
-      ctx.font = '600 17px "Inter", sans-serif';
-      ctx.fillText(`${posts[3].category} · ${posts[3].readTime}`, lx + 42, botY + 58);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 26px "Inter", sans-serif';
-      let ty = wrapText(ctx, posts[3].title, lx + 24, botY + 100, col1W - 24, 32);
-
-      ctx.fillStyle = '#8b8b96';
-      ctx.font = '400 19px "Inter", sans-serif';
-      wrapText(ctx, posts[3].excerpt, lx + 24, ty + 8, col1W - 24, 26);
-
-      // Right-hand mini code window
-      const cwX = lx + col1W + 18;
-      const cwW = maxW - col1W - 34;
-      drawDotGrid(cwX, botY + 16, cwW, botH - 32);
-      ctx.fillStyle = '#111116';
-      drawRoundedRect(ctx, cwX + 14, botY + 30, cwW - 28, botH - 60, 10);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.stroke();
-
-      ctx.fillStyle = '#8b8b96';
       ctx.font = '500 15px monospace';
-      ctx.fillText('○ ○ ○   scorer.py', cwX + 28, botY + 58);
+      ctx.fillText('○ ○ ○   scorer.py', cwX + 26, botY + 56);
 
       const snippetLines = [
         ['1  ', 'def ', 'score_statement(txns):'],
@@ -1062,13 +1041,13 @@ export function buildPortfolioSheets(data) {
         ['4  ', '  return ', '{"confidence": "high"}'],
       ];
       snippetLines.forEach(([ln, kw, rest], i) => {
-        const sy = botY + 96 + i * 32;
+        const sy = botY + 94 + i * 32;
         ctx.fillStyle = '#52525b';
-        ctx.fillText(ln, cwX + 28, sy);
+        ctx.fillText(ln, cwX + 26, sy);
         ctx.fillStyle = '#c084fc';
-        ctx.fillText(kw, cwX + 60, sy);
-        ctx.fillStyle = i === 3 ? '#34d399' : '#d4d4d8';
-        ctx.fillText(rest, cwX + 60 + ctx.measureText(kw).width, sy);
+        ctx.fillText(kw, cwX + 58, sy);
+        ctx.fillStyle = i === 3 ? '#34d399' : '#e4e4e7';
+        ctx.fillText(rest, cwX + 58 + ctx.measureText(kw).width, sy);
       });
 
       addHotspot(hotspots, {
@@ -1084,32 +1063,24 @@ export function buildPortfolioSheets(data) {
     }
 
     // Bottom Interactive CTA
-    const ctaY = botY + botH + 28;
-    ctx.fillStyle = '#1d1d24';
-    drawRoundedRect(ctx, lx, ctaY, maxW, 64, 12);
+    const ctaY = botY + botH + 24;
+    ctx.fillStyle = '#7d3720';
+    drawRoundedRect(ctx, lx, ctaY, maxW, 60, 10);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(230, 198, 124, 0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#f4f4f6';
-    ctx.font = '600 20px "Inter", sans-serif';
-    ctx.fillText('Click or scroll to open full Blog & Post Editor →', PAGE_W / 2, ctaY + 39);
-
-    ctx.fillStyle = '#71717a';
-    ctx.font = '600 18px "Cinzel", Georgia, serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('— 09 —', PAGE_W - 92, PAGE_H - 86);
+    ctx.fillStyle = '#fff5e4';
+    ctx.font = '600 19px "Cinzel", Georgia, serif';
+    ctx.fillText('CLICK OR SCROLL TO OPEN FULL BLOG & EDITOR →', PAGE_W / 2, ctaY + 37);
 
     addHotspot(hotspots, {
       id: 'blog-enter-all',
       type: 'openBlog',
       label: 'Open My Thoughts about Life Blog',
       x: lx,
-      y: 96,
+      y: 120,
       w: maxW,
-      h: PAGE_H - 190,
+      h: PAGE_H - 220,
       payload: { postId: null },
     });
   });

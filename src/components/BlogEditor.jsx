@@ -11,6 +11,9 @@ import {
   ListOrdered,
   Link2,
   Minus,
+  ImagePlus,
+  Upload,
+  Trash2,
   Eye,
   Columns2,
   PenLine,
@@ -19,13 +22,14 @@ import {
   Save,
 } from 'lucide-react';
 import BlogMarkdown from './BlogMarkdown';
+import { uploadBlogImage } from '../services/blogStorage';
 
 const ACCENT_COLORS = [
-  { name: 'Coral', hex: '#e06c50' },
-  { name: 'Emerald', hex: '#34d399' },
-  { name: 'Cobalt', hex: '#60a5fa' },
-  { name: 'Violet', hex: '#a78bfa' },
-  { name: 'Amber', hex: '#f59e0b' },
+  { name: 'Terracotta', hex: '#a83c24' },
+  { name: 'Emerald', hex: '#1e6b58' },
+  { name: 'Cobalt', hex: '#285796' },
+  { name: 'Plum', hex: '#6b4ba3' },
+  { name: 'Ochre', hex: '#b57618' },
 ];
 
 const CODE_LANGS = ['javascript', 'typescript', 'python', 'kotlin', 'bash', 'sql', 'json', 'css', 'html'];
@@ -41,7 +45,16 @@ function extractFirstCodeBlock(md) {
   const m = md.match(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/);
   if (!m) return null;
   const lang = m[1] || 'javascript';
-  const ext = lang === 'python' ? 'py' : lang === 'typescript' ? 'ts' : lang === 'kotlin' ? 'kt' : lang === 'javascript' ? 'js' : lang;
+  const ext =
+    lang === 'python'
+      ? 'py'
+      : lang === 'typescript'
+      ? 'ts'
+      : lang === 'kotlin'
+      ? 'kt'
+      : lang === 'javascript'
+      ? 'js'
+      : lang;
   return {
     codeLanguage: lang,
     codeFilename: `snippet.${ext}`,
@@ -49,21 +62,25 @@ function extractFirstCodeBlock(md) {
   };
 }
 
-export default function BlogEditor({ initialPost, authorName, onSave, onCancel }) {
+export default function BlogEditor({ initialPost, categories = [], authorName, onSave, onCancel }) {
   const [title, setTitle] = useState(initialPost?.title || '');
   const [excerpt, setExcerpt] = useState(initialPost?.excerpt || '');
-  const [category, setCategory] = useState(initialPost?.category || 'My Philosophy');
-  const [color, setColor] = useState(initialPost?.color || '#34d399');
+  const [category, setCategory] = useState(initialPost?.category || categories[0]?.name || 'My Philosophy');
+  const [color, setColor] = useState(initialPost?.color || categories[0]?.color || '#a83c24');
   const [visual, setVisual] = useState(initialPost?.visual || 'code');
+  const [coverImage, setCoverImage] = useState(initialPost?.coverImage || '');
+  const [uploadStatus, setUploadStatus] = useState('');
   const [codeLang, setCodeLang] = useState('python');
-  const [viewMode, setViewMode] = useState('split'); // 'write' | 'split' | 'preview'
+  const [viewMode, setViewMode] = useState('split');
   const [content, setContent] = useState(
     initialPost?.content ||
-      `Start writing your thoughts here...\n\n## Key Idea\n\nWrite clearly, share experiments, or drop a code block below:\n\n\`\`\`python\ndef explore(idea: str) -> str:\n    return f"Building {idea} with curiosity"\n\`\`\`\n\n> Curiosity is where every meaningful system begins.`
+      `Start writing your thoughts here...\n\n## Key Idea\n\nWrite clearly, add pictures with the image button, or drop a code block below:\n\n\`\`\`python\ndef explore(idea: str) -> str:\n    return f"Building {idea} with curiosity"\n\`\`\`\n\n> Curiosity is where every meaningful system begins.`
   );
   const [copiedJson, setCopiedJson] = useState(false);
 
   const textareaRef = useRef(null);
+  const coverFileRef = useRef(null);
+  const inlineFileRef = useRef(null);
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
   const readTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
@@ -99,8 +116,46 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
     });
   };
 
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadStatus('Uploading cover image...');
+    try {
+      const { url, provider } = await uploadBlogImage(file);
+      setCoverImage(url);
+      setUploadStatus(`Saved via ${provider}`);
+      setTimeout(() => setUploadStatus(''), 2800);
+    } catch {
+      setUploadStatus('Image upload failed');
+      setTimeout(() => setUploadStatus(''), 2800);
+    }
+    e.target.value = '';
+  };
+
+  const handleInlineImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadStatus('Uploading image...');
+    try {
+      const { url, provider } = await uploadBlogImage(file);
+      const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+      applyWrap(`\n\n![${caption}](${url})\n\n`, '', '');
+      setUploadStatus(`Image inserted (${provider})`);
+      setTimeout(() => setUploadStatus(''), 2800);
+    } catch {
+      setUploadStatus('Image upload failed');
+      setTimeout(() => setUploadStatus(''), 2800);
+    }
+    e.target.value = '';
+  };
+
+  const handleCategoryChange = (nextCat) => {
+    setCategory(nextCat);
+    const match = categories.find((c) => c.name === nextCat);
+    if (match?.color) setColor(match.color);
+  };
+
   const handleKeyDown = (e) => {
-    // Real code-editor Tab indentation (2 spaces)
     if (e.key === 'Tab') {
       e.preventDefault();
       applyWrap('  ', '', '');
@@ -120,7 +175,7 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
 
   const buildPostPayload = () => {
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const extracted = extractFirstCodeBlock(content);
     const slug =
       initialPost?.id ||
@@ -131,14 +186,15 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
 
     return {
       id: slug,
-      category: category.trim() || 'Thoughts',
+      category: category.trim() || 'My Philosophy',
       author: authorName || 'Daniel Njeru',
       date: initialPost?.date || dateStr,
       readTime,
       color,
       visual,
+      coverImage: coverImage.trim(),
       title: title.trim() || 'Untitled Post',
-      excerpt: excerpt.trim() || content.replace(/[#`*>\n]+/g, ' ').trim().slice(0, 140),
+      excerpt: excerpt.trim() || content.replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#`*>\n]+/g, ' ').trim().slice(0, 140),
       content,
       ...(extracted || {}),
       isCustom: true,
@@ -160,12 +216,16 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
 
   return (
     <form className="editor-shell" onSubmit={handlePublish}>
+      <input ref={coverFileRef} type="file" accept="image/*" hidden onChange={handleCoverUpload} />
+      <input ref={inlineFileRef} type="file" accept="image/*" hidden onChange={handleInlineImageUpload} />
+
       <div className="editor-top-row">
         <div>
           <div className="editor-kicker">{initialPost ? 'EDIT BLOG POST' : 'NEW BLOG POST'}</div>
           <h2 className="editor-heading">Write &amp; Format</h2>
         </div>
         <div className="editor-top-actions">
+          {uploadStatus && <span className="editor-upload-pill">{uploadStatus}</span>}
           <button type="button" className="bento-ghost-btn" onClick={handleCopyJson} title="Copy JSON for portfolioData.js">
             {copiedJson ? <Check size={14} /> : <Copy size={14} />}
             <span>{copiedJson ? 'JSON Copied' : 'Export JSON'}</span>
@@ -180,7 +240,7 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
         </div>
       </div>
 
-      {/* Metadata Controls */}
+      {/* Metadata & Cover Picture */}
       <div className="editor-meta-grid">
         <input
           className="editor-title-input"
@@ -193,24 +253,58 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
         <input
           className="editor-excerpt-input"
           type="text"
-          placeholder="Short subtitle or summary shown on the bento card..."
+          placeholder="Short subtitle or summary..."
           value={excerpt}
           onChange={(e) => setExcerpt(e.target.value)}
         />
 
+        {/* Cover Image URL or Upload */}
+        <div className="editor-cover-row">
+          <div className="editor-cover-inputs">
+            <input
+              type="url"
+              className="editor-cover-url"
+              placeholder="Cover picture URL (optional — or upload an image)..."
+              value={coverImage}
+              onChange={(e) => setCoverImage(e.target.value)}
+            />
+            <button type="button" className="bento-ghost-btn" onClick={() => coverFileRef.current?.click()}>
+              <Upload size={13} />
+              <span>Upload Cover</span>
+            </button>
+            {coverImage && (
+              <button
+                type="button"
+                className="bento-ghost-btn is-danger"
+                onClick={() => setCoverImage('')}
+                title="Remove cover picture"
+              >
+                <Trash2 size={13} />
+              </button>
+            )}
+          </div>
+          {coverImage && (
+            <div className="editor-cover-thumb">
+              <img src={coverImage} alt="Cover preview" />
+            </div>
+          )}
+        </div>
+
         <div className="editor-options-bar">
           <label className="editor-field">
             <span>Category</span>
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder="e.g. My Philosophy, AI, Craft"
-            />
+            <select value={category} onChange={(e) => handleCategoryChange(e.target.value)}>
+              {categories.map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+              {!categories.some((c) => c.name === category) && <option value={category}>{category}</option>}
+            </select>
           </label>
 
           <label className="editor-field">
-            <span>Card Visual</span>
+            <span>Fallback Visual</span>
             <select value={visual} onChange={(e) => setVisual(e.target.value)}>
               {VISUAL_TYPES.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -221,7 +315,7 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
           </label>
 
           <div className="editor-field">
-            <span>Accent Color</span>
+            <span>Accent</span>
             <div className="editor-swatches">
               {ACCENT_COLORS.map((c) => (
                 <button
@@ -245,7 +339,7 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
         </div>
       </div>
 
-      {/* Rich Text & Code Formatting Toolbar */}
+      {/* Rich Text, Image & Code Formatting Toolbar */}
       <div className="editor-toolbar">
         <div className="editor-toolbar-group">
           <button type="button" className="ed-tool" onClick={() => applyWrap('\n## ', '\n', 'Heading')} title="Heading 2">
@@ -277,12 +371,19 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
           <button type="button" className="ed-tool" onClick={() => applyWrap('[', '](https://)', 'link text')} title="Insert Link">
             <Link2 size={15} />
           </button>
+          <button
+            type="button"
+            className="ed-tool"
+            onClick={() => inlineFileRef.current?.click()}
+            title="Upload & Insert Picture into Post"
+          >
+            <ImagePlus size={15} />
+          </button>
           <button type="button" className="ed-tool" onClick={() => applyWrap('\n\n---\n\n', '', '')} title="Divider">
             <Minus size={15} />
           </button>
           <span className="ed-sep" />
 
-          {/* Code Block Language Picker + Insert */}
           <div className="ed-code-picker">
             <select
               value={codeLang}
@@ -307,7 +408,6 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
           </div>
         </div>
 
-        {/* Write / Split / Preview Switcher */}
         <div className="editor-view-tabs">
           <button
             type="button"
@@ -345,13 +445,18 @@ export default function BlogEditor({ initialPost, authorName, onSave, onCancel }
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Write in Markdown... Use ```python or the Code Block button for syntax-highlighted code."
+            placeholder="Write in Markdown... Insert images or ```python code blocks anytime."
             spellCheck="true"
           />
         )}
 
         {viewMode !== 'write' && (
           <div className="editor-preview-pane">
+            {coverImage && (
+              <div className="editor-preview-cover">
+                <img src={coverImage} alt="Cover" />
+              </div>
+            )}
             <div className="editor-preview-header">
               <span className="bento-cat-dot" style={{ background: color }} />
               <span>{category || 'Thoughts'}</span>

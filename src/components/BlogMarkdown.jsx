@@ -188,6 +188,14 @@ export default function BlogMarkdown({ content = '', accentColor = '#e06c50' }) 
       continue;
     }
 
+    // Standalone Markdown image: ![caption](url)
+    const imgMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imgMatch) {
+      blocks.push({ type: 'img', alt: imgMatch[1], src: imgMatch[2] });
+      i++;
+      continue;
+    }
+
     if (line.startsWith('> ')) {
       const qLines = [];
       while (i < lines.length && lines[i].startsWith('> ')) {
@@ -229,6 +237,7 @@ export default function BlogMarkdown({ content = '', accentColor = '#e06c50' }) 
       !lines[i].startsWith('> ') &&
       !/^[-*]\s+/.test(lines[i]) &&
       !/^\d+\.\s+/.test(lines[i]) &&
+      !/^!\[[^\]]*\]\([^)]+\)$/.test(lines[i].trim()) &&
       lines[i].trim() !== '---'
     ) {
       pLines.push(lines[i]);
@@ -270,6 +279,14 @@ export default function BlogMarkdown({ content = '', accentColor = '#e06c50' }) 
         }
         if (b.type === 'code') {
           return <CodeWindow key={idx} code={b.code} language={b.lang} />;
+        }
+        if (b.type === 'img') {
+          return (
+            <figure key={idx} className="md-figure">
+              <img src={b.src} alt={b.alt || 'Blog illustration'} className="md-image" loading="lazy" />
+              {b.alt && <figcaption className="md-figcaption">{b.alt}</figcaption>}
+            </figure>
+          );
         }
         return <p key={idx}>{renderInline(b.text)}</p>;
       })}
