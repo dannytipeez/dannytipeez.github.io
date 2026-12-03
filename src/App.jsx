@@ -14,6 +14,7 @@ import {
 import { portfolioData } from './data/portfolioData';
 import { PortfolioScene } from './engine/PortfolioScene';
 import { soundEffects } from './engine/soundEffects';
+import WatchOverlay from './components/WatchOverlay';
 
 const SPREAD_LABELS = [
   'Cover',
@@ -62,11 +63,12 @@ export default function App() {
   const [hoverLabel, setHoverLabel] = useState(null);
   const [activeProject, setActiveProject] = useState(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [watchOpen, setWatchOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
 
   const modalOpenRef = useRef(false);
-  modalOpenRef.current = Boolean(activeProject || contactOpen);
+  modalOpenRef.current = Boolean(activeProject || contactOpen || watchOpen);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -95,6 +97,9 @@ export default function App() {
           setHoverLabel(label);
         },
         isModalOpen: () => modalOpenRef.current,
+        onEasterEggClick: () => {
+          setWatchOpen(true);
+        },
         onHotspotClick: (hs) => {
           if (hs.type === 'openProject') {
             setActiveProject(hs.payload);
@@ -139,7 +144,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="canvas-mount" ref={mountRef} />
+      <div className={`canvas-mount ${watchOpen ? 'is-blurred' : ''}`} ref={mountRef} />
 
       {/* Top Navigation Bar */}
       <header className="top-bar">
@@ -310,6 +315,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {watchOpen && <WatchOverlay onClose={() => setWatchOpen(false)} />}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

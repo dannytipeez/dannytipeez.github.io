@@ -283,6 +283,9 @@ export class Book3D {
     this.backCoverPivot.add(backCoverMesh);
     this.backCoverMesh = backCoverMesh;
 
+    // 4b. Glowing Video-Game Gold Medallion Easter Egg on the Back Cover
+    this._buildBackMedallion(coverW, coverT);
+
     // 5. Rounded Spine with 5 Sculpted Raised Leather Bands (matching the photo!)
     this.spineGroup = new THREE.Group();
     this.bookCenterGroup.add(this.spineGroup);
@@ -528,9 +531,109 @@ export class Book3D {
     }
   }
 
+  _buildBackMedallion(coverW, coverT) {
+    const group = new THREE.Group();
+    // Centered on the outer face (-Z) of the back cover
+    group.position.set(coverW / 2, 0, -coverT - 0.01);
+    group.rotation.y = Math.PI; // Local +Z now faces outward from the back cover
+    this.backCoverPivot.add(group);
+    this.backMedallionGroup = group;
+    this.medallionHover = 0;
+    this.medallionTime = 0;
+
+    // Outer sculpted gold bezel ring
+    this.medallionRingMat = new THREE.MeshStandardMaterial({
+      color: '#ffd86b',
+      emissive: '#ffaa1d',
+      emissiveIntensity: 0.75,
+      metalness: 0.92,
+      roughness: 0.18,
+    });
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.026, 16, 48), this.medallionRingMat);
+    group.add(outerRing);
+
+    // Inner delicate gold ring
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.012, 12, 36), this.medallionRingMat);
+    innerRing.position.z = 0.008;
+    group.add(innerRing);
+
+    // Glowing faceted gold-amber gem core
+    this.medallionGemMat = new THREE.MeshStandardMaterial({
+      color: '#ffe89c',
+      emissive: '#ffb82e',
+      emissiveIntensity: 1.15,
+      metalness: 0.75,
+      roughness: 0.12,
+    });
+    const gemCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), this.medallionGemMat);
+    gemCore.scale.set(1, 1, 0.38);
+    gemCore.position.z = 0.014;
+    group.add(gemCore);
+    this.medallionGem = gemCore;
+
+    // Video-game style radial golden aura glow sprite
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 256;
+    glowCanvas.height = 256;
+    const gctx = glowCanvas.getContext('2d');
+    const grad = gctx.createRadialGradient(128, 128, 6, 128, 128, 128);
+    grad.addColorStop(0, 'rgba(255, 245, 190, 0.95)');
+    grad.addColorStop(0.28, 'rgba(255, 198, 66, 0.58)');
+    grad.addColorStop(0.62, 'rgba(255, 152, 24, 0.18)');
+    grad.addColorStop(1, 'rgba(255, 140, 0, 0)');
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 256, 256);
+
+    const glowMat = new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(glowCanvas),
+      color: '#ffd86b',
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.medallionGlowSprite = new THREE.Sprite(glowMat);
+    this.medallionGlowSprite.position.z = 0.05;
+    this.medallionGlowSprite.scale.set(0.95, 0.95, 1);
+    group.add(this.medallionGlowSprite);
+
+    // Orbiting tiny golden sparkle motes around the circle
+    this.medallionSparkles = [];
+    const sparkleMat = new THREE.MeshBasicMaterial({
+      color: '#fff4c2',
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sparkleGeo = new THREE.OctahedronGeometry(0.018, 0);
+    for (let i = 0; i < 6; i++) {
+      const sp = new THREE.Mesh(sparkleGeo, sparkleMat.clone());
+      sp.userData.angleOffset = (i / 6) * Math.PI * 2;
+      sp.userData.radius = 0.27 + (i % 2) * 0.06;
+      sp.userData.speed = 1.1 + (i % 3) * 0.35;
+      group.add(sp);
+      this.medallionSparkles.push(sp);
+    }
+
+    // Generous invisible click/hover hit disc for reliable interaction
+    const hitDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 24),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    hitDisc.position.z = 0.04;
+    hitDisc.userData = { role: 'easterEggMedallion' };
+    group.add(hitDisc);
+    this.backMedallionHitMesh = hitDisc;
+  }
+
+  setMedallionHover(isHovered) {
+    this.medallionHover = isHovered ? 1 : 0;
+  }
+
   getInteractiveMeshes() {
     if (this.openProgress < 0.5) {
-      return [this.frontCoverMesh, this.backCoverMesh];
+      return [this.backMedallionHitMesh, this.frontCoverMesh, this.backCoverMesh];
     }
     const meshes = [];
     const rightIdx = this.getActiveRightSheetIndex();
@@ -556,6 +659,32 @@ export class Book3D {
 
     const targetOpen = this.targetSpread > 0 ? 1 : 0;
     this.openProgress = THREE.MathUtils.lerp(this.openProgress, targetOpen, smooth);
+
+    // Animate glowing golden easter-egg medallion on the back cover
+    if (this.backMedallionGroup) {
+      this.medallionTime += dt;
+      const t = this.medallionTime;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+      const hoverBoost = this.medallionHover * 0.85;
+      const closedFade = 1 - THREE.MathUtils.clamp(this.openProgress * 2.5, 0, 1);
+
+      this.medallionRingMat.emissiveIntensity = (0.55 + pulse * 0.55 + hoverBoost) * closedFade;
+      this.medallionGemMat.emissiveIntensity = (0.85 + pulse * 0.85 + hoverBoost * 1.1) * closedFade;
+      this.medallionGem.rotation.z = t * (0.65 + this.medallionHover * 1.4);
+
+      const glowScale = 0.88 + pulse * 0.22 + this.medallionHover * 0.3;
+      this.medallionGlowSprite.scale.set(glowScale, glowScale, 1);
+      this.medallionGlowSprite.material.opacity = (0.48 + pulse * 0.34 + this.medallionHover * 0.25) * closedFade;
+      this.backMedallionGroup.visible = closedFade > 0.02;
+
+      this.medallionSparkles.forEach((sp, i) => {
+        const a = sp.userData.angleOffset + t * sp.userData.speed;
+        const r = sp.userData.radius + Math.sin(t * 2.2 + i) * 0.025;
+        sp.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.03 + Math.sin(t * 3 + i) * 0.025);
+        sp.rotation.z = t * 2.5;
+        sp.material.opacity = (0.45 + 0.5 * Math.sin(t * 4.2 + i * 1.7)) * closedFade;
+      });
+    }
 
     for (let i = 0; i < this.sheets.length; i++) {
       if (this.dragState && this.dragState.sheetIndex === i) continue;

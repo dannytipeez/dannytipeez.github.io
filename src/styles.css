@@ -41,6 +41,12 @@ body,
   width: 100%;
   height: 100%;
   touch-action: none;
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.canvas-mount.is-blurred {
+  filter: blur(11px) brightness(0.65);
+  transform: scale(1.02);
 }
 
 /* Top minimal brand header */
@@ -387,6 +393,127 @@ body,
   z-index: 50;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   animation: fadeIn 0.2s ease;
+}
+
+/* Easter Egg 3D Watch Overlay */
+.watch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: radial-gradient(circle at 50% 45%, rgba(16, 22, 34, 0.42), rgba(5, 8, 14, 0.78));
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  animation: fadeIn 0.28s ease;
+}
+
+.watch-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.watch-header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.watch-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.watch-eyebrow {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: #e6bf67;
+}
+
+.watch-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #edf2f7;
+}
+
+.watch-close-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: rgba(12, 16, 26, 0.78);
+  border: 1px solid rgba(230, 191, 103, 0.32);
+  color: #f4ead6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.watch-close-btn:hover {
+  background: rgba(125, 55, 32, 0.75);
+  border-color: #e6bf67;
+}
+
+.watch-controls {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+
+.watch-hw-btn {
+  padding: 9px 18px;
+  border-radius: 6px;
+  background: rgba(14, 18, 26, 0.82);
+  border: 1px solid rgba(210, 220, 232, 0.28);
+  color: #e5ecf2;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.18s ease;
+}
+
+.watch-hw-btn:hover {
+  border-color: rgba(230, 191, 103, 0.7);
+  background: rgba(28, 36, 48, 0.9);
+}
+
+.watch-hw-btn.is-lit {
+  border-color: #4fffe6;
+  color: #78fff0;
+  box-shadow: 0 0 18px rgba(79, 255, 230, 0.28);
+}
+
+.watch-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(236, 240, 245, 0.58);
 }
 
 @keyframes fadeUp {

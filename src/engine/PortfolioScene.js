@@ -374,6 +374,7 @@ export class PortfolioScene {
     };
 
     this._onPointerDown = (e) => {
+      if (this.callbacks.isModalOpen && this.callbacks.isModalOpen()) return;
       if (e.button !== 0 && e.button !== 2 && e.pointerType === 'mouse') return;
       this._updatePointer(e.clientX, e.clientY);
       const hit = this._raycastBook();
@@ -480,7 +481,8 @@ export class PortfolioScene {
       const hit = this._raycastBook();
       if (!hit) {
         this.book.setHoverEdge(null, 0);
-        dom.style.cursor = this.book.targetSpread === 0 ? 'grab' : 'grab';
+        this.book.setMedallionHover(false);
+        dom.style.cursor = 'grab';
         if (this.hoveredHotspot) {
           this.hoveredHotspot = null;
           this.callbacks.onHoverLabel?.(null);
@@ -489,10 +491,18 @@ export class PortfolioScene {
       }
 
       if (this.book.targetSpread === 0) {
+        if (hit.object.userData.role === 'easterEggMedallion') {
+          this.book.setMedallionHover(true);
+          dom.style.cursor = 'pointer';
+          this.callbacks.onHoverLabel?.('Inspect Glowing Relic');
+          return;
+        }
+        this.book.setMedallionHover(false);
         dom.style.cursor = 'grab';
-        this.callbacks.onHoverLabel?.('Drag to rotate • Click or scroll to open');
+        this.callbacks.onHoverLabel?.('Drag to rotate · Scroll or click to open');
         return;
       }
+      this.book.setMedallionHover(false);
 
       const hs = this._findHotspotAtHit(hit);
       if (hs) {
@@ -576,6 +586,12 @@ export class PortfolioScene {
       const dist = Math.hypot(e.clientX - this.pointerDown.x, e.clientY - this.pointerDown.y);
       if (dist < 10 && this.pointerDown.button === 0 && this.pointerDown.hit) {
         if (this.book.targetSpread === 0) {
+          if (this.pointerDown.hit.object.userData.role === 'easterEggMedallion') {
+            soundEffects.playEasterEggChime();
+            this.callbacks.onEasterEggClick?.();
+            this.pointerDown = null;
+            return;
+          }
           this.openBook();
         } else if (this.pointerDown.hotspot) {
           this._handleHotspotAction(this.pointerDown.hotspot);
