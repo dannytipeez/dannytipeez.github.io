@@ -8,6 +8,7 @@ import { soundEffects } from '../engine/soundEffects';
 export default function WatchOverlay({ onClose }) {
   const mountRef = useRef(null);
   const watchRef = useRef(null);
+  const [loading, setLoading] = useState(true);
   const [modeLabel, setModeLabel] = useState('CLOCK');
   const [lightActive, setLightActive] = useState(false);
 
@@ -41,28 +42,40 @@ export default function WatchOverlay({ onClose }) {
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    let targetZoom = width < 640 ? 9.4 : 7.8;
-    camera.position.set(0, 0.15, targetZoom);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 120);
+    let targetZoom = width < 640 ? 12.2 : 9.8;
+    camera.position.set(0, 0.0, targetZoom);
 
-    // Key, fill, and cool chrome rim lights
-    const keyLight = new THREE.DirectionalLight('#fff8ed', 2.1);
-    keyLight.position.set(4, 5, 6);
+    // Balanced studio lighting so dark weathered metal & bright LCD both read crisply
+    const hemi = new THREE.HemisphereLight('#f2f6ff', '#26282e', 0.9);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight('#fffaf0', 2.4);
+    keyLight.position.set(3.5, 4.5, 7);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#9ec4ff', 1.4);
+    const rimLight = new THREE.DirectionalLight('#a8ccff', 1.6);
     rimLight.position.set(-5, 2, -4);
     scene.add(rimLight);
 
-    const underLight = new THREE.PointLight('#ffdca8', 0.8, 16);
-    underLight.position.set(2, -4, 4);
-    scene.add(underLight);
+    const frontFill = new THREE.PointLight('#ffffff', 1.1, 24);
+    frontFill.position.set(0, 0.5, 6);
+    scene.add(frontFill);
 
     const watch = new Watch3D();
     watchRef.current = watch;
-    // Start at a sleek slightly-angled 3/4 showcase pose matching the reference photo
-    let rotY = -0.32;
-    let rotX = 0.08;
+    watch.load(
+      () => {
+        if (!disposed) setLoading(false);
+      },
+      () => {
+        if (!disposed) setLoading(false);
+      }
+    );
+
+    // Start facing cleanly toward the viewer at a slight dramatic 3/4 angle
+    let rotY = -0.22;
+    let rotX = 0.06;
     let velY = 0;
     let velX = 0;
     let popScale = 0.01;
@@ -131,7 +144,7 @@ export default function WatchOverlay({ onClose }) {
 
     const onWheel = (e) => {
       e.preventDefault();
-      targetZoom = THREE.MathUtils.clamp(targetZoom + e.deltaY * 0.004, 4.6, 12.5);
+      targetZoom = THREE.MathUtils.clamp(targetZoom + e.deltaY * 0.005, 4.4, 18.0);
     };
 
     const onResize = () => {
@@ -165,14 +178,16 @@ export default function WatchOverlay({ onClose }) {
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
 
-      // Smooth spring pop-in
-      popScale = THREE.MathUtils.lerp(popScale, 1, 1 - Math.exp(-8 * dt));
-      watch.root.scale.setScalar(popScale);
+      // Smooth spring pop-in once GLTF model is loaded
+      if (watch.loaded) {
+        popScale = THREE.MathUtils.lerp(popScale, 1, 1 - Math.exp(-8 * dt));
+        watch.root.scale.setScalar(popScale);
+      }
 
       // Gentle idle float & drag inertia
       if (!drag) {
-        rotY += velY + dt * 0.14;
-        rotX = THREE.MathUtils.clamp(rotX + velX, -1.1, 1.1);
+        rotY += velY + dt * 0.12;
+        rotX = THREE.MathUtils.clamp(rotX + velX, -1.15, 1.15);
         velY *= Math.pow(0.05, dt);
         velX *= Math.pow(0.05, dt);
       }
@@ -209,6 +224,25 @@ export default function WatchOverlay({ onClose }) {
   return (
     <div className="watch-overlay" role="dialog" aria-modal="true" aria-label="Interactive 3D RISTO Watch">
       <div className="watch-canvas-host" ref={mountRef} />
+
+      {loading && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            fontFamily: '"Cinzel", Georgia, serif',
+            fontSize: '12px',
+            letterSpacing: '0.2em',
+            color: '#e6bf67',
+            zIndex: 3,
+            pointerEvents: 'none',
+          }}
+        >
+          LOADING WATCH MODEL...
+        </div>
+      )}
 
       <div className="watch-header">
         <div className="watch-title-group">
