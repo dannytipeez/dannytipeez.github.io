@@ -20,6 +20,9 @@ export class PortfolioScene {
     this.openPitch = -0.06;
     this.mobileSide = 'right'; // 'left' | 'right' for small-screen single-page reader mode
     this.cameraLookX = 0;
+    this.blogZoomed = false;
+    this.blogZoomProgress = 0;
+    this.blogEnterTimer = null;
     this.lastWheelTime = 0;
     this.disposed = false;
 
@@ -334,12 +337,36 @@ export class PortfolioScene {
     return null;
   }
 
+  zoomIntoBlog(postId = null) {
+    if (this.blogZoomed) return;
+    this.blogZoomed = true;
+    this.openYaw = 0;
+    this.openPitch = 0;
+    this.callbacks.onBlogZoomStart?.();
+    if (this.blogEnterTimer) clearTimeout(this.blogEnterTimer);
+    this.blogEnterTimer = setTimeout(() => {
+      if (!this.disposed && this.blogZoomed) {
+        this.callbacks.onBlogEnter?.(postId);
+      }
+    }, 340);
+  }
+
+  zoomOutOfBlog() {
+    if (this.blogEnterTimer) {
+      clearTimeout(this.blogEnterTimer);
+      this.blogEnterTimer = null;
+    }
+    this.blogZoomed = false;
+  }
+
   _handleHotspotAction(hs) {
     if (!hs) return;
     if (hs.type === 'gotoSpread') {
       this.goToSpread(hs.payload.spread);
     } else if (hs.type === 'closeBook') {
       this.closeBook();
+    } else if (hs.type === 'openBlog') {
+      this.zoomIntoBlog(hs.payload?.postId ?? null);
     } else if (this.callbacks.onHotspotClick) {
       this.callbacks.onHotspotClick(hs);
     }
@@ -358,13 +385,28 @@ export class PortfolioScene {
     };
 
     this._onWheel = (e) => {
-      // Don't hijack scroll if a modal is open
-      if (this.callbacks.isModalOpen && this.callbacks.isModalOpen()) return;
+      // Don't hijack scroll if a modal or fullscreen blog is open
+      if (this.blogZoomed || (this.callbacks.isModalOpen && this.callbacks.isModalOpen())) return;
       e.preventDefault();
       const now = performance.now();
       if (now - this.lastWheelTime < 480) return;
       if (Math.abs(e.deltaY) < 12) return;
       this.lastWheelTime = now;
+
+      // On Page 09 (Blog page — right page of Spread 5), scrolling down while on/over the blog page zooms into the full blog!
+      if (e.deltaY > 0 && this.book.targetSpread === 5) {
+        const onMobileBlogPage = this.isSinglePageMode() && this.mobileSide === 'right';
+        const hit = this._raycastBook();
+        const overBlogPage =
+          !this.isSinglePageMode() &&
+          ((hit && hit.object.userData.role === 'pageFace' && hit.object.userData.side === 'front') ||
+            this.pointer.x > 0.02);
+
+        if (onMobileBlogPage || overBlogPage) {
+          this.zoomIntoBlog(null);
+          return;
+        }
+      }
 
       if (e.deltaY > 0) {
         this.nextSpread();
@@ -706,20 +748,30 @@ export class PortfolioScene {
       this.book.root.rotation.z = THREE.MathUtils.lerp(this.book.root.rotation.z, 0, smooth);
     }
 
-    // 2. Smooth responsive camera framing (full two-page spread on desktop, single zoomed page on small screens)
-    const targetZ = this._computeResponsiveCameraZ(isOpen);
-    const targetY = isOpen ? -0.02 : 0.12;
-    let targetX = 0;
+    // 2. Smooth responsive camera framing + cinematic zoom into Page 09 (Blog)
+    const blogSmooth = 1 - Math.exp(-7.2 * dt);
+    this.blogZoomProgress = THREE.MathUtils.lerp(this.blogZoomProgress, this.blogZoomed ? 1 : 0, blogSmooth);
+    const bz = this.blogZoomProgress;
+
+    const baseTargetZ = this._computeResponsiveCameraZ(isOpen);
+    const baseTargetY = isOpen ? -0.02 : 0.12;
+    let baseTargetX = 0;
     if (isOpen && this.isSinglePageMode()) {
-      targetX = this.mobileSide === 'left' ? -BOOK_DIMS.pageW * 0.51 : BOOK_DIMS.pageW * 0.51;
+      baseTargetX = this.mobileSide === 'left' ? -BOOK_DIMS.pageW * 0.51 : BOOK_DIMS.pageW * 0.51;
     } else if (!isOpen) {
-      targetX = this.pointer.x * 0.16;
+      baseTargetX = this.pointer.x * 0.16;
     }
 
-    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, smooth);
-    this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, targetY, smooth);
-    this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth);
-    this.cameraLookX = THREE.MathUtils.lerp(this.cameraLookX, isOpen && this.isSinglePageMode() ? targetX : 0, smooth);
+    const blogCenterX = BOOK_DIMS.pageW * 0.5;
+    const targetX = THREE.MathUtils.lerp(baseTargetX, blogCenterX, bz);
+    const targetY = THREE.MathUtils.lerp(baseTargetY, 0.05, bz);
+    const targetZ = THREE.MathUtils.lerp(baseTargetZ, 1.55, bz);
+    const lookTargetX = THREE.MathUtils.lerp(isOpen && this.isSinglePageMode() ? baseTargetX : 0, blogCenterX, bz);
+
+    this.camera.position.z = THREE.MathUtils.lerp(this.camera.position.z, targetZ, smooth * (1 + bz * 0.8));
+    this.camera.position.y = THREE.MathUtils.lerp(this.camera.position.y, targetY, smooth * (1 + bz * 0.8));
+    this.camera.position.x = THREE.MathUtils.lerp(this.camera.position.x, targetX, smooth * (1 + bz * 0.8));
+    this.cameraLookX = THREE.MathUtils.lerp(this.cameraLookX, lookTargetX, smooth * (1 + bz * 0.8));
     this.camera.lookAt(this.cameraLookX, isOpen ? 0.04 : 0, 0);
 
     // 3. Gentle cosmic starfield & golden dust drift
@@ -736,6 +788,7 @@ export class PortfolioScene {
 
   dispose() {
     this.disposed = true;
+    if (this.blogEnterTimer) clearTimeout(this.blogEnterTimer);
     const dom = this.renderer.domElement;
     window.removeEventListener('resize', this._onResize);
     dom.removeEventListener('wheel', this._onWheel);

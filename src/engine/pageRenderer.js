@@ -811,61 +811,193 @@ export function buildPortfolioSheets(data) {
     wrapText(ctx, data.beyondTech.closing, lx, PAGE_H - 186, maxW, 30);
   });
 
-  // PAGE 09 — 07. My Philosophy
-  const page09_Philosophy = makeCanvasPage((ctx) => {
+  // PAGE 09 — 07. My Thoughts about Life (Colored Editorial Blog inside the Book)
+  const page09_Blog = makeCanvasPage((ctx, hotspots) => {
+    // Rich warm gallery-paper base with subtle colorful editorial accents
     drawParchmentBackground(ctx, false, 9);
-    drawRunningHeaderFooter(ctx, '07 • My Philosophy', '09', false);
 
-    const lx = 118;
-    const maxW = PAGE_W - 236;
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#8b4628';
-    ctx.font = '600 19px "Cinzel", Georgia, serif';
-    ctx.fillText('07. MY PHILOSOPHY', lx, 198);
-
-    ctx.fillStyle = '#2b1810';
-    ctx.font = '700 42px "Cinzel Decorative", Georgia, serif';
-    let y = wrapText(ctx, data.philosophy.headline, lx, 260, maxW, 54);
-
-    ctx.strokeStyle = '#9c6e2c';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(lx, y + 18);
-    ctx.lineTo(lx + 200, y + 18);
-    ctx.stroke();
-
-    y += 62;
-    ctx.fillStyle = '#332014';
-    ctx.font = '400 28px "Cormorant Garamond", Georgia, serif';
-    data.philosophy.paragraphs.forEach((p, idx) => {
-      if (idx === 0) {
-        ctx.font = 'italic 700 32px "Cormorant Garamond", Georgia, serif';
-        ctx.fillStyle = '#6c361d';
-      } else {
-        ctx.font = '400 28px "Cormorant Garamond", Georgia, serif';
-        ctx.fillStyle = '#332014';
-      }
-      y = wrapText(ctx, p, lx, y, maxW, 40) + 26;
+    // Subtle colored editorial masthead stripe at top inside border
+    const stripeColors = ['#b8442a', '#d49434', '#1e5c4f', '#254275'];
+    const stripeW = (PAGE_W - 152) / stripeColors.length;
+    stripeColors.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(76 + i * stripeW, 78, stripeW + 1, 10);
     });
 
-    // Mantra highlight box
-    const boxY = Math.max(y + 24, PAGE_H - 310);
-    ctx.fillStyle = 'rgba(125, 55, 32, 0.1)';
-    drawRoundedRect(ctx, lx, boxY, maxW, 146, 10);
-    ctx.fill();
-    ctx.strokeStyle = '#9c6e2c';
+    drawRunningHeaderFooter(ctx, '07 • My Thoughts about Life', '09', false);
+
+    const lx = 110;
+    const maxW = PAGE_W - 220;
+
+    // Editorial Journal Masthead
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#b8442a';
+    ctx.font = '700 18px "Cinzel", Georgia, serif';
+    ctx.fillText('07. JOURNAL & BLOG', lx, 184);
+
+    ctx.fillStyle = '#1d1614';
+    ctx.font = '700 44px "Cinzel Decorative", Georgia, serif';
+    ctx.fillText(data.blog.sectionTitle, lx, 240);
+
+    ctx.fillStyle = '#57463c';
+    ctx.font = 'italic 24px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(data.blog.tagline, lx, 278);
+
+    // Subtle editorial rule
+    ctx.strokeStyle = 'rgba(184, 68, 42, 0.35)';
     ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(lx, 300);
+    ctx.lineTo(lx + maxW, 300);
     ctx.stroke();
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#8b4628';
-    ctx.font = '700 24px Georgia, serif';
-    ctx.fillText('✦', PAGE_W / 2, boxY + 34);
+    // Render Colored Blog Cards
+    let y = 324;
+    data.blog.posts.forEach((post, idx) => {
+      const isFeatured = idx === 0;
+      const cardH = isFeatured ? 310 : 238;
 
-    ctx.fillStyle = '#2b1810';
-    ctx.font = 'italic 700 30px "Cormorant Garamond", Georgia, serif';
-    wrapText(ctx, `“${data.philosophy.mantra}”`, PAGE_W / 2, boxY + 78, maxW - 68, 38);
+      // Colored soft card fill
+      ctx.fillStyle = post.tint;
+      drawRoundedRect(ctx, lx, y, maxW, cardH, 12);
+      ctx.fill();
+
+      // Colored accent border
+      ctx.strokeStyle = `${post.color}55`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Left vertical color bar (or full color header for featured)
+      if (isFeatured) {
+        ctx.save();
+        drawRoundedRect(ctx, lx, y, maxW, 72, 12);
+        ctx.clip();
+        const hdrGrad = ctx.createLinearGradient(lx, y, lx + maxW, y + 72);
+        hdrGrad.addColorStop(0, post.color);
+        hdrGrad.addColorStop(1, post.accentDark);
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(lx, y, maxW, 72);
+        ctx.restore();
+
+        // Square off bottom corners of header strip
+        ctx.fillStyle = post.color;
+        ctx.fillRect(lx, y + 58, maxW, 14);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fff5ea';
+        ctx.font = '700 17px "Cinzel", Georgia, serif';
+        ctx.fillText(`FEATURED ESSAY  ·  ${post.category.toUpperCase()}`, lx + 24, y + 43);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(255, 245, 234, 0.85)';
+        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.fillText(post.readTime.toUpperCase(), lx + maxW - 24, y + 43);
+
+        // Title
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#201410';
+        ctx.font = '700 32px "Cinzel", Georgia, serif';
+        let ty = wrapText(ctx, post.title, lx + 24, y + 114, maxW - 48, 38);
+
+        // Excerpt
+        ctx.fillStyle = '#473228';
+        ctx.font = '400 23px "Cormorant Garamond", Georgia, serif';
+        wrapText(ctx, post.excerpt, lx + 24, ty + 8, maxW - 48, 30);
+
+        // Colored CTA pill
+        const btnW = 196;
+        const btnH = 38;
+        const btnX = lx + maxW - btnW - 22;
+        const btnY = y + cardH - 54;
+        ctx.fillStyle = post.color;
+        drawRoundedRect(ctx, btnX, btnY, btnW, btnH, 19);
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff8f0';
+        ctx.font = '700 15px "Cinzel", Georgia, serif';
+        ctx.fillText('READ ESSAY →', btnX + btnW / 2, btnY + 24);
+      } else {
+        // Vertical color spine bar
+        ctx.save();
+        drawRoundedRect(ctx, lx, y, 12, cardH, 6);
+        ctx.fillStyle = post.color;
+        ctx.fill();
+        ctx.restore();
+
+        // Colored category pill
+        ctx.textAlign = 'left';
+        ctx.font = '700 15px "Inter", sans-serif';
+        const catText = post.category.toUpperCase();
+        const catW = ctx.measureText(catText).width + 26;
+        ctx.fillStyle = post.color;
+        drawRoundedRect(ctx, lx + 28, y + 20, catW, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(catText, lx + 41, y + 39);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#6c584e';
+        ctx.font = '600 15px "Inter", sans-serif';
+        ctx.fillText(post.readTime.toUpperCase(), lx + maxW - 24, y + 39);
+
+        // Title
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1c1816';
+        ctx.font = '700 28px "Cinzel", Georgia, serif';
+        let ty = wrapText(ctx, post.title, lx + 28, y + 84, maxW - 56, 34);
+
+        // Excerpt
+        ctx.fillStyle = '#473932';
+        ctx.font = '400 22px "Cormorant Garamond", Georgia, serif';
+        wrapText(ctx, post.excerpt, lx + 28, ty + 6, maxW - 56, 28);
+
+        // Read link
+        ctx.textAlign = 'right';
+        ctx.fillStyle = post.color;
+        ctx.font = '700 16px "Cinzel", Georgia, serif';
+        ctx.fillText('OPEN ARTICLE →', lx + maxW - 24, y + cardH - 22);
+      }
+
+      addHotspot(hotspots, {
+        id: `blog-post-${post.id}`,
+        type: 'openBlog',
+        label: `Read "${post.title}"`,
+        x: lx,
+        y,
+        w: maxW,
+        h: cardH,
+        payload: { postId: post.id },
+      });
+
+      y += cardH + 22;
+    });
+
+    // Bottom Fullscreen Journal CTA button
+    const ctaY = y + 8;
+    const ctaH = 64;
+    const ctaGrad = ctx.createLinearGradient(lx, ctaY, lx + maxW, ctaY);
+    ctaGrad.addColorStop(0, '#b8442a');
+    ctaGrad.addColorStop(0.5, '#1e5c4f');
+    ctaGrad.addColorStop(1, '#254275');
+    ctx.fillStyle = ctaGrad;
+    drawRoundedRect(ctx, lx, ctaY, maxW, ctaH, 32);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff9f2';
+    ctx.font = '700 19px "Cinzel", Georgia, serif';
+    ctx.fillText('CLICK OR SCROLL TO ENTER FULL BLOG →', PAGE_W / 2, ctaY + 39);
+
+    addHotspot(hotspots, {
+      id: 'blog-enter-all',
+      type: 'openBlog',
+      label: 'Enter My Thoughts about Life Blog',
+      x: lx,
+      y: 140,
+      w: maxW,
+      h: PAGE_H - 260,
+      payload: { postId: null },
+    });
   });
 
   // PAGE 10 — 08. Currently Exploring
@@ -1093,7 +1225,7 @@ export function buildPortfolioSheets(data) {
     { front: page03_About, back: page04_WhatIDo },
     { front: page05_Toolkit, back: page06_Projects1 },
     { front: page07_Projects2, back: page08_Beyond },
-    { front: page09_Philosophy, back: page10_Exploring },
+    { front: page09_Blog, back: page10_Exploring },
     { front: page11_Connect, back: page12_Colophon },
   ];
 }

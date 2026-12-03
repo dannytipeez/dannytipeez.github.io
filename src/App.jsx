@@ -15,6 +15,7 @@ import { portfolioData } from './data/portfolioData';
 import { PortfolioScene } from './engine/PortfolioScene';
 import { soundEffects } from './engine/soundEffects';
 import WatchOverlay from './components/WatchOverlay';
+import BlogReader from './components/BlogReader';
 
 const SPREAD_LABELS = [
   'Cover',
@@ -22,7 +23,7 @@ const SPREAD_LABELS = [
   'Intro & About (p. 02–03)',
   'What I Do & Toolkit (p. 04–05)',
   'Selected Projects (p. 06–07)',
-  'Beyond Tech & Philosophy (p. 08–09)',
+  'Beyond Tech & Blog (p. 08–09)',
   'Exploring & Connect (p. 10–11)',
   'Colophon (p. 12)',
 ];
@@ -37,7 +38,7 @@ const SINGLE_PAGE_TITLES = [
   '06 • Projects I',
   '07 • Projects II',
   '08 • Beyond Tech',
-  '09 • Philosophy',
+  '09 • Thoughts about Life',
   '10 • Exploring',
   '11 • Connect',
   '12 • Colophon',
@@ -64,11 +65,13 @@ export default function App() {
   const [activeProject, setActiveProject] = useState(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [watchOpen, setWatchOpen] = useState(false);
+  const [blogZooming, setBlogZooming] = useState(false);
+  const [blogState, setBlogState] = useState({ open: false, postId: null });
   const [toast, setToast] = useState(null);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
 
   const modalOpenRef = useRef(false);
-  modalOpenRef.current = Boolean(activeProject || contactOpen || watchOpen);
+  modalOpenRef.current = Boolean(activeProject || contactOpen || watchOpen || blogState.open || blogZooming);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -99,6 +102,12 @@ export default function App() {
         isModalOpen: () => modalOpenRef.current,
         onEasterEggClick: () => {
           setWatchOpen(true);
+        },
+        onBlogZoomStart: () => {
+          setBlogZooming(true);
+        },
+        onBlogEnter: (postId) => {
+          setBlogState({ open: true, postId: postId || null });
         },
         onHotspotClick: (hs) => {
           if (hs.type === 'openProject') {
@@ -142,43 +151,56 @@ export default function App() {
     showToast('Message sent! Thank you for reaching out.');
   };
 
+  const handleCloseBlog = () => {
+    // Zoom camera smoothly back out to Page 09 on the book while the fullscreen blog closes
+    sceneRef.current?.zoomOutOfBlog();
+    setTimeout(() => {
+      setBlogState({ open: false, postId: null });
+      setBlogZooming(false);
+    }, 240);
+  };
+
+  const hideBookChrome = blogState.open || blogZooming;
+
   return (
     <div className="app-shell">
       <div className={`canvas-mount ${watchOpen ? 'is-blurred' : ''}`} ref={mountRef} />
 
-      {/* Top Navigation Bar */}
-      <header className="top-bar">
-        <button
-          className="brand-wordmark"
-          onClick={() => (spread === 0 ? sceneRef.current?.openBook() : sceneRef.current?.closeBook())}
-          title={spread === 0 ? 'Open Portfolio Book' : 'Close Book'}
-        >
-          {portfolioData.owner.name}
-        </button>
-
-        <div className="top-actions">
-          {spread > 0 && (
-            <button
-              className="icon-btn"
-              onClick={() => sceneRef.current?.goToSpread(1)}
-              title="Jump to Table of Contents"
-            >
-              <List size={15} />
-              <span>Contents</span>
-            </button>
-          )}
-          <button className="icon-btn" onClick={toggleSound} title="Toggle Page Flip Audio">
-            {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            <span>{soundOn ? 'Sound' : 'Muted'}</span>
+      {/* Top Navigation Bar (hidden while fullscreen Blog has its own header with Daniel's name + Close) */}
+      {!hideBookChrome && (
+        <header className="top-bar">
+          <button
+            className="brand-wordmark"
+            onClick={() => (spread === 0 ? sceneRef.current?.openBook() : sceneRef.current?.closeBook())}
+            title={spread === 0 ? 'Open Portfolio Book' : 'Close Book'}
+          >
+            {portfolioData.owner.name}
           </button>
-        </div>
-      </header>
+
+          <div className="top-actions">
+            {spread > 0 && (
+              <button
+                className="icon-btn"
+                onClick={() => sceneRef.current?.goToSpread(1)}
+                title="Jump to Table of Contents"
+              >
+                <List size={15} />
+                <span>Contents</span>
+              </button>
+            )}
+            <button className="icon-btn" onClick={toggleSound} title="Toggle Page Flip Audio">
+              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              <span>{soundOn ? 'Sound' : 'Muted'}</span>
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Hover Tooltip */}
-      {hoverLabel && spread > 0 && <div className="hover-tooltip">{hoverLabel}</div>}
+      {hoverLabel && spread > 0 && !hideBookChrome && <div className="hover-tooltip">{hoverLabel}</div>}
 
       {/* Closed Book Floating Prompt */}
-      {ready && spread === 0 && (
+      {ready && spread === 0 && !hideBookChrome && (
         <div className="hero-prompt">
           <button className="hero-open-btn" onClick={() => sceneRef.current?.openBook()}>
             <span>Open Book</span>
@@ -188,7 +210,7 @@ export default function App() {
       )}
 
       {/* Open Book FlipHTML Reader Toolbar */}
-      {ready && spread > 0 && (
+      {ready && spread > 0 && !hideBookChrome && (
         <nav className="reader-toolbar" aria-label="Book page navigation">
           <button
             className="icon-btn"
@@ -317,6 +339,15 @@ export default function App() {
       )}
 
       {watchOpen && <WatchOverlay onClose={() => setWatchOpen(false)} />}
+
+      {blogState.open && (
+        <BlogReader
+          owner={portfolioData.owner}
+          blog={portfolioData.blog}
+          initialPostId={blogState.postId}
+          onClose={handleCloseBlog}
+        />
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>
