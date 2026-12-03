@@ -107,7 +107,12 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
       }
     } catch (err) {
       if (showFeedback) {
-        setDbStatus(err.message || 'Could not reach Supabase');
+        const msg = err.message || '';
+        setDbStatus(
+          msg.includes('404')
+            ? 'Connected to Supabase! Run "Copy Supabase SQL Setup" once in your Supabase SQL Editor to create the tables.'
+            : msg || 'Could not reach Supabase'
+        );
       }
     }
   };
@@ -840,7 +845,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
               />
               <input
                 type="password"
-                placeholder="Supabase Anon Public Key"
+                placeholder="Supabase Publishable / Anon Key (sb_publishable_... or eyJ...)"
                 value={dbConfig.supabaseAnonKey}
                 onChange={(e) => setDbConfig({ ...dbConfig, supabaseAnonKey: e.target.value })}
               />

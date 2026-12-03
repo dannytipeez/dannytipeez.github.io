@@ -1,4 +1,4 @@
-/**
+ bv/**
  * Blog Storage & Image Upload Service
  * Supports:
  *  1. Supabase (Free PostgreSQL DB + Free 1GB Image Storage via native REST API)
@@ -10,6 +10,14 @@ const POSTS_KEY = 'dnk_portfolio_blog_posts_v1';
 const CATS_KEY = 'dnk_portfolio_blog_categories_v1';
 const CONFIG_KEY = 'dnk_portfolio_db_config_v1';
 
+// Public client-side defaults (safe for browser & GitHub Pages — never put DB passwords or API secrets here)
+const DEFAULT_PUBLIC_CONFIG = {
+  supabaseUrl: 'https://tmhdnwjvcwxlqybbuomi.supabase.co',
+  supabaseAnonKey: 'sb_publishable_8FI1MAzPkpRZ114imS_lXg__7jROhOK',
+  cloudinaryCloud: 'sjwtwrax',
+  cloudinaryPreset: '',
+};
+
 export const DEFAULT_CATEGORIES = [
   { id: 'my-philosophy', name: 'My Philosophy', color: '#a83c24' },
   { id: 'creativity-craft', name: 'Creativity & Craft', color: '#1e6b58' },
@@ -17,8 +25,8 @@ export const DEFAULT_CATEGORIES = [
   { id: 'ai-systems', name: 'AI & Systems', color: '#285796' },
 ];
 
-export const SUPABASE_SETUP_SQL = `-- Run this once in your free Supabase SQL Editor:
-create table if not exists blog_posts (
+export const SUPABASE_SETUP_SQL = `-- Run this ONCE in your Supabase SQL Editor (https://supabase.com/dashboard/project/tmhdnwjvcwxlqybbuomi/sql):
+create table if not exists public.blog_posts (
   id text primary key,
   title text not null,
   excerpt text,
@@ -36,21 +44,36 @@ create table if not exists blog_posts (
   created_at timestamptz default now()
 );
 
-create table if not exists blog_categories (
+create table if not exists public.blog_categories (
   id text primary key,
   name text not null,
   color text not null
 );
 
--- Enable public read/write policies (or restrict write to authenticated admin later)
-alter table blog_posts enable row level security;
-alter table blog_categories enable row level security;
-create policy "Public read posts" on blog_posts for select using (true);
-create policy "Public write posts" on blog_posts for all using (true) with check (true);
-create policy "Public read cats" on blog_categories for select using (true);
-create policy "Public write cats" on blog_categories for all using (true) with check (true);
+alter table public.blog_posts enable row level security;
+alter table public.blog_categories enable row level security;
 
--- Also create a public Storage bucket named: blog-images`;
+drop policy if exists "Public read posts" on public.blog_posts;
+drop policy if exists "Public write posts" on public.blog_posts;
+create policy "Public read posts" on public.blog_posts for select using (true);
+create policy "Public write posts" on public.blog_posts for all using (true) with check (true);
+
+drop policy if exists "Public read cats" on public.blog_categories;
+drop policy if exists "Public write cats" on public.blog_categories;
+create policy "Public read cats" on public.blog_categories for select using (true);
+create policy "Public write cats" on public.blog_categories for all using (true) with check (true);
+
+-- Create public Storage bucket for blog pictures + policies:
+insert into storage.buckets (id, name, public)
+values ('blog-images', 'blog-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public view blog images" on storage.objects;
+drop policy if exists "Public upload blog images" on storage.objects;
+create policy "Public view blog images" on storage.objects
+  for select using (bucket_id = 'blog-images');
+create policy "Public upload blog images" on storage.objects
+  for insert with check (bucket_id = 'blog-images');`;
 
 export function getStorageConfig() {
   let saved = {};
@@ -61,10 +84,24 @@ export function getStorageConfig() {
   }
 
   return {
-    supabaseUrl: (saved.supabaseUrl || import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, ''),
-    supabaseAnonKey: (saved.supabaseAnonKey || import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim(),
-    cloudinaryCloud: (saved.cloudinaryCloud || import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '').trim(),
-    cloudinaryPreset: (saved.cloudinaryPreset || import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || '').trim(),
+    supabaseUrl: (saved.supabaseUrl || import.meta.env.VITE_SUPABASE_URL || DEFAULT_PUBLIC_CONFIG.supabaseUrl)
+      .trim()
+      .replace(/\/$/, ''),
+    supabaseAnonKey: (
+      saved.supabaseAnonKey ||
+      import.meta.env.VITE_SUPABASE_ANON_KEY ||
+      DEFAULT_PUBLIC_CONFIG.supabaseAnonKey
+    ).trim(),
+    cloudinaryCloud: (
+      saved.cloudinaryCloud ||
+      import.meta.env.VITE_CLOUDINARY_CLOUD_NAME ||
+      DEFAULT_PUBLIC_CONFIG.cloudinaryCloud
+    ).trim(),
+    cloudinaryPreset: (
+      saved.cloudinaryPreset ||
+      import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET ||
+      DEFAULT_PUBLIC_CONFIG.cloudinaryPreset
+    ).trim(),
   };
 }
 
@@ -80,13 +117,19 @@ export function isSupabaseConfigured(cfg = getStorageConfig()) {
   return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 }
 
-function supabaseHeaders(cfg) {
-  return {
+function supabaseHeaders(cfg, extra = {}) {
+  const headers = {
     apikey: cfg.supabaseAnonKey,
-    Authorization: `Bearer ${cfg.supabaseAnonKey}`,
     'Content-Type': 'application/json',
     Prefer: 'return=representation',
+    ...extra,
   };
+  // Only send Authorization: Bearer when using a legacy JWT anon key (eyJ...)
+  // Newer sb_publishable_ keys authenticate via the apikey header directly.
+  if (cfg.supabaseAnonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
+  }
+  return headers;
 }
 
 function toDbPost(p) {
@@ -298,13 +341,16 @@ export async function uploadBlogImage(file) {
   if (isSupabaseConfigured(cfg)) {
     const safeName = `${Date.now()}-${(file.name || 'img.jpg').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     const uploadUrl = `${cfg.supabaseUrl}/storage/v1/object/blog-images/${safeName}`;
+    const storageHeaders = {
+      apikey: cfg.supabaseAnonKey,
+      'Content-Type': 'image/jpeg',
+    };
+    if (cfg.supabaseAnonKey.startsWith('eyJ')) {
+      storageHeaders.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
+    }
     const res = await fetch(uploadUrl, {
       method: 'POST',
-      headers: {
-        apikey: cfg.supabaseAnonKey,
-        Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-        'Content-Type': 'image/jpeg',
-      },
+      headers: storageHeaders,
       body: blob,
     });
     if (res.ok) {
