@@ -191,64 +191,124 @@ export const portfolioData = {
   },
   blog: {
     sectionTitle: 'My Thoughts about Life',
-    tagline: 'Essays on curiosity, building, creativity, and what it means to explore.',
+    tagline: 'Essays on curiosity, software systems, AI, and creative thinking.',
     posts: [
       {
         id: 'my-philosophy',
         category: 'My Philosophy',
-        date: '2026',
+        author: 'Daniel Njeru',
+        date: 'Dec 2026',
         readTime: '3 min read',
-        color: '#b8442a',
-        tint: '#fdf2ee',
-        accentDark: '#7a2513',
+        color: '#e06c50',
+        visual: 'isometric',
         title: 'Stay Curious. Build Relentlessly. Explore Endlessly.',
-        excerpt: 'I believe in learning by doing. Not every interesting idea needs to become a business — sometimes the joy is simply discovering how it works.',
+        excerpt: 'I believe in learning by doing. Not every interesting idea needs to become a business — sometimes the joy is discovering how it works.',
         pullQuote: 'The goal is not simply to know more. It is to keep discovering what is possible.',
-        body: [
-          'I believe in learning by doing.',
-          'Not every interesting idea needs to become a business. Not every experiment needs to become a product. Sometimes, the joy is simply in discovering something new and understanding how it works.',
-          'I value curiosity over convention, experimentation over assumptions, and continuous improvement over perfection.',
-          'I want to build things that are useful, explore ideas that challenge my thinking, and remain open to opportunities outside my immediate field.',
-          'When you treat every discipline as an invitation rather than a boundary, engineering becomes a canvas, mathematics becomes rhythm, and every unfamiliar question becomes a doorway to something meaningful.',
-          'The goal is not simply to know more. It is to keep discovering what is possible.',
-        ],
+        content: `I believe in learning by doing.
+
+Not every interesting idea needs to become a business. Not every experiment needs to become a product. Sometimes, the joy is simply in discovering something new and understanding how it works.
+
+## Curiosity over convention
+
+I value curiosity over convention, experimentation over assumptions, and continuous improvement over perfection.
+
+I want to build things that are useful, explore ideas that challenge my thinking, and remain open to opportunities outside my immediate field.
+
+> The goal is not simply to know more. It is to keep discovering what is possible.
+
+When you treat every discipline as an invitation rather than a boundary, engineering becomes a canvas, mathematics becomes rhythm, and every unfamiliar question becomes a doorway to something meaningful.`,
       },
       {
         id: 'logic-and-poetry',
         category: 'Creativity & Craft',
-        date: '2026',
+        author: 'Daniel Njeru',
+        date: 'Nov 2026',
         readTime: '4 min read',
-        color: '#1e5c4f',
-        tint: '#eef8f5',
-        accentDark: '#123b32',
+        color: '#34d399',
+        visual: 'curve',
         title: 'Where Structured Logic Meets Poetry',
-        excerpt: 'Why art, writing, and philosophy sharpen the way I architect software systems and design human-centered interfaces.',
+        excerpt: 'Why art, writing, and philosophy sharpen the way I architect software systems and design intuitive experiences.',
         pullQuote: 'Architecture gives a system its bones; curiosity and empathy give it a pulse.',
-        body: [
-          'People often draw a rigid line between technical minds and creative ones — as if writing clean backend services and writing a poem belong to opposite worlds.',
-          'In practice, both rely on the same discipline: noticing subtle patterns, stripping away noise, and finding the clearest possible expression for a complex thought.',
-          'A well-structured API and a well-crafted stanza share an unmistakable feeling of clarity. Nothing feels accidental. Every piece earns its place.',
-          'Exploring drawing, poetry, psychology, and philosophy keeps me from solving problems on autopilot. It reminds me that behind every screen and every system is a human being with habits, curiosity, and emotion.',
-          'I have never wanted to fit neatly inside one box. The most interesting work happens where disciplines overlap.',
-        ],
+        content: `People often draw a rigid line between technical minds and creative ones — as if writing clean backend services and writing a poem belong to opposite worlds.
+
+## Clarity is the shared craft
+
+In practice, both rely on the same discipline: noticing subtle patterns, stripping away noise, and finding the clearest possible expression for a complex thought.
+
+A well-structured API and a well-crafted stanza share an unmistakable feeling of clarity. Nothing feels accidental. Every piece earns its place.
+
+> Architecture gives a system its bones; curiosity and empathy give it a pulse.
+
+Exploring drawing, poetry, psychology, and philosophy keeps me from solving problems on autopilot. It reminds me that behind every screen and every system is a human being with habits, curiosity, and emotion.`,
+      },
+      {
+        id: 'building-beyond-boundaries',
+        category: 'Design & Thought',
+        author: 'Daniel Njeru',
+        date: 'Nov 2026',
+        readTime: '3 min read',
+        color: '#a78bfa',
+        visual: 'bezier',
+        title: 'A Mind Built Beyond Boundaries',
+        excerpt: 'Thoughts on remaining multidisciplinary in a world that asks you to pick a single box.',
+        pullQuote: 'I am a builder by profession, a learner by nature, and a creative explorer by curiosity.',
+        content: `I am not particularly interested in limiting myself to one discipline. I enjoy learning, experimenting, and following interesting questions wherever they lead.
+
+## Following interesting questions
+
+- **Engineering** gives me a structured way to turn ideas into working systems.
+- **Art & Poetry** give me another lens to interpret emotion and human experience.
+- **Psychology & Philosophy** help me understand why people think, decide, and build the way they do.
+
+> I am a builder by profession, a learner by nature, and a creative explorer by curiosity.
+
+None of these interests compete with each other — they are simply different ways of understanding the world and creating something meaningful from what I discover.`,
       },
       {
         id: 'practical-ai-beyond-hype',
         category: 'AI & Systems',
-        date: '2026',
-        readTime: '4 min read',
-        color: '#254275',
-        tint: '#eef3fb',
-        accentDark: '#172b4f',
+        author: 'Daniel Njeru',
+        date: 'Oct 2026',
+        readTime: '5 min read',
+        color: '#60a5fa',
+        visual: 'code',
+        codeFilename: 'scorer.py',
+        codePreview: `def score_statement(txns: list[dict]) -> dict:
+    if not txns:
+        return {"score": 0, "tier": "insufficient"}
+    inflow = sum(t["amount"] for t in txns if t["type"] == "in")
+    stability = compute_consistency(txns)
+    return {
+        "score": round(inflow * 0.4 + stability * 60),
+        "confidence": "high",
+    }`,
         title: 'Building Practical Intelligence Beyond the Hype',
-        excerpt: 'Moving past buzzwords to craft grounded AI tools — from financial scoring and RAG pipelines to local models and agent workflows.',
+        excerpt: 'Moving past buzzwords to craft grounded AI tools — from financial scoring and RAG pipelines to local LLMs.',
         pullQuote: 'Real intelligence in software is measured by usefulness, clarity, and trust — not novelty.',
-        body: [
-          'Artificial intelligence is easiest to talk about in grand abstractions, yet most rewarding when grounded in a real human problem.',
-          'Whether experimenting with M-Pesa transaction scoring, retrieval-augmented generation, natural-language database interfaces, or local LLMs, the core engineering questions remain surprisingly timeless: Is it reliable? Is it transparent? Does it genuinely help someone make a better decision?',
-          'Treating AI as an engineering material — rather than magic — forces better system design. You think carefully about data quality, latency, evaluation, fallbacks, and user experience.',
-          'That is what excites me most right now: combining solid software engineering foundations with modern machine learning to turn ambitious experiments into working, dependable tools.',
-        ],
+        content: `Artificial intelligence is easiest to talk about in grand abstractions, yet most rewarding when grounded in a real human problem.
+
+## Engineering AI as a real system
+
+Whether building financial scoring tools like **M-Pesa Scorer**, retrieval-augmented generation pipelines, natural-language database interfaces, or local LLM workflows, the core engineering questions remain timeless: *Is it reliable? Is it transparent? Does it genuinely help someone?*
+
+\`\`\`python
+# scorer.py — Grounded scoring pipeline
+def score_statement(txns: list[dict]) -> dict:
+    if not txns:
+        return {"score": 0, "tier": "insufficient"}
+
+    inflow = sum(t["amount"] for t in txns if t["type"] == "in")
+    stability = compute_consistency(txns)
+
+    return {
+        "score": round(inflow * 0.4 + stability * 60),
+        "confidence": "high",
+    }
+\`\`\`
+
+> Real intelligence in software is measured by usefulness, clarity, and trust — not novelty.
+
+Treating AI as an engineering material — rather than magic — forces better architecture: clean data pipelines, deterministic fallbacks, fast feedback loops, and interfaces people actually enjoy using.`,
       },
     ],
   },
