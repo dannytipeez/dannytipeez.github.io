@@ -1,9 +1,9 @@
 export const portfolioData = {
   coverTitle: 'Welcome to My World',
-  coverSubtitle: 'Daniel Njeru Kariuki',
+  coverSubtitle: 'Daniel Kariuki',
   owner: {
-    name: 'Daniel Njeru Kariuki',
-    shortName: 'Daniel Njeru',
+    name: 'Daniel Kariuki',
+    shortName: 'Daniel Kariuki',
     monogram: 'DNK',
     tagline: 'Software Engineer · AI Explorer · Creative Thinker',
     education: 'BSc. Mathematics & Computer Science — JKUAT',
@@ -12,7 +12,7 @@ export const portfolioData = {
     githubUrl: 'https://github.com/dannytipeez',
     linkedinUrl: 'https://linkedin.com',
     footerTagline: 'Designed with curiosity. Built with intention.',
-    copyright: '© 2026 Daniel Njeru Kariuki. All rights reserved.',
+    copyright: '© 2026 Daniel Kariuki. All rights reserved.',
   },
   toc: [
     { num: '01', title: 'Introduction', subtitle: 'Building systems. Exploring intelligence.', targetSpread: 2, pageNum: '02' },
@@ -28,7 +28,7 @@ export const portfolioData = {
   hero: {
     headline: 'Building systems. Exploring intelligence. Creating possibilities.',
     paragraphs: [
-      "I'm Daniel Njeru — a software engineer, technology enthusiast, and creative explorer interested in the intersection of software, artificial intelligence, design, and human thinking.",
+      "I'm Daniel Kariuki — a software engineer, technology enthusiast, and creative explorer interested in the intersection of software, artificial intelligence, design, and human thinking.",
       'I build software systems, experiment with AI, explore emerging technologies, and occasionally venture into the world of art, poetry, and other creative pursuits.',
       "I believe curiosity is one of the most powerful tools for innovation. I'm interested in understanding how things work, challenging existing ideas, and turning possibilities into something tangible.",
     ],
@@ -196,7 +196,7 @@ export const portfolioData = {
       {
         id: 'my-philosophy',
         category: 'My Philosophy',
-        author: 'Daniel Njeru',
+        author: 'Daniel Kariuki',
         date: 'Dec 2026',
         readTime: '3 min read',
         color: '#e06c50',
@@ -221,7 +221,7 @@ When you treat every discipline as an invitation rather than a boundary, enginee
       {
         id: 'logic-and-poetry',
         category: 'Creativity & Craft',
-        author: 'Daniel Njeru',
+        author: 'Daniel Kariuki',
         date: 'Nov 2026',
         readTime: '4 min read',
         color: '#34d399',
@@ -244,7 +244,7 @@ Exploring drawing, poetry, psychology, and philosophy keeps me from solving prob
       {
         id: 'building-beyond-boundaries',
         category: 'Design & Thought',
-        author: 'Daniel Njeru',
+        author: 'Daniel Kariuki',
         date: 'Nov 2026',
         readTime: '3 min read',
         color: '#a78bfa',
@@ -267,7 +267,7 @@ None of these interests compete with each other — they are simply different wa
       {
         id: 'practical-ai-beyond-hype',
         category: 'AI & Systems',
-        author: 'Daniel Njeru',
+        author: 'Daniel Kariuki',
         date: 'Oct 2026',
         readTime: '5 min read',
         color: '#60a5fa',

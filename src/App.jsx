@@ -69,6 +69,8 @@ export default function App() {
   const [blogState, setBlogState] = useState({ open: false, postId: null });
   const [toast, setToast] = useState(null);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
+  const [sendingMsg, setSendingMsg] = useState(false);
+  const [contactError, setContactError] = useState('');
 
   const modalOpenRef = useRef(false);
   modalOpenRef.current = Boolean(activeProject || contactOpen || watchOpen || blogState.open || blogZooming);
@@ -144,12 +146,55 @@ export default function App() {
     soundEffects.enabled = next;
   };
 
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    setContactOpen(false);
-    setFormState({ name: '', email: '', message: '' });
-    showToast('Message sent! Thank you for reaching out.');
+    if (sendingMsg) return;
+    setSendingMsg(true);
+    setContactError('');
+
+    const recipient = portfolioData.owner.email;
+    const subject = `Portfolio Message from ${formState.name}`;
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formState.name,
+          email: formState.email,
+          message: formState.message,
+          _subject: subject,
+          _replyto: formState.email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === 'false' || data.success === false) {
+        throw new Error(data.message || 'Delivery service unavailable');
+      }
+
+      setContactOpen(false);
+      setFormState({ name: '', email: '', message: '' });
+      showToast(`Message sent to ${portfolioData.owner.name}! Thank you for reaching out.`);
+    } catch {
+      setContactError(
+        `Could not send automatically right now. You can open your email app below to send directly to ${recipient}.`
+      );
+    } finally {
+      setSendingMsg(false);
+    }
   };
+
+  const mailtoHref = `mailto:${portfolioData.owner.email}?subject=${encodeURIComponent(
+    `Portfolio Message from ${formState.name || 'a visitor'}`
+  )}&body=${encodeURIComponent(
+    `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
+  )}`;
 
   const handleCloseBlog = () => {
     // Zoom camera smoothly back out to Page 09 on the book while the fullscreen blog closes
@@ -298,18 +343,23 @@ export default function App() {
 
       {/* Contact Modal */}
       {contactOpen && (
-        <div className="modal-backdrop" onClick={() => setContactOpen(false)}>
+        <div className="modal-backdrop" onClick={() => !sendingMsg && setContactOpen(false)}>
           <div className="parchment-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setContactOpen(false)} aria-label="Close">
+            <button
+              className="modal-close"
+              onClick={() => !sendingMsg && setContactOpen(false)}
+              aria-label="Close"
+            >
               <X size={17} />
             </button>
-            <div className="modal-eyebrow">Direct Dispatch</div>
+            <div className="modal-eyebrow">Direct Dispatch · {portfolioData.owner.email}</div>
             <h2 className="modal-title">Send a Message</h2>
             <form className="contact-form" onSubmit={handleContactSubmit}>
               <input
                 type="text"
                 placeholder="Your Name"
                 required
+                disabled={sendingMsg}
                 value={formState.name}
                 onChange={(e) => setFormState({ ...formState, name: e.target.value })}
               />
@@ -317,6 +367,7 @@ export default function App() {
                 type="email"
                 placeholder="Your Email"
                 required
+                disabled={sendingMsg}
                 value={formState.email}
                 onChange={(e) => setFormState({ ...formState, email: e.target.value })}
               />
@@ -324,14 +375,21 @@ export default function App() {
                 rows={4}
                 placeholder="Tell me about your project or idea..."
                 required
+                disabled={sendingMsg}
                 value={formState.message}
                 onChange={(e) => setFormState({ ...formState, message: e.target.value })}
               />
+              {contactError && (
+                <p style={{ fontSize: '13px', color: '#922b18', lineHeight: 1.45 }}>{contactError}</p>
+              )}
               <div className="modal-actions">
-                <button type="submit" className="btn-primary">
+                <button type="submit" className="btn-primary" disabled={sendingMsg}>
                   <Send size={14} />
-                  <span>Send Dispatch</span>
+                  <span>{sendingMsg ? 'Sending...' : 'Send Message'}</span>
                 </button>
+                <a className="btn-secondary" href={mailtoHref}>
+                  <span>Open Email App</span>
+                </a>
               </div>
             </form>
           </div>

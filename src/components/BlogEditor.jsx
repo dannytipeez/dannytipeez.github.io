@@ -187,7 +187,7 @@ export default function BlogEditor({ initialPost, categories = [], authorName, o
     return {
       id: slug,
       category: category.trim() || 'My Philosophy',
-      author: authorName || 'Daniel Njeru',
+      author: authorName || 'Daniel Kariuki',
       date: initialPost?.date || dateStr,
       readTime,
       color,
