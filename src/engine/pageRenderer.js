@@ -1071,7 +1071,7 @@ export function buildPortfolioSheets(data) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff5e4';
     ctx.font = '600 19px "Cinzel", Georgia, serif';
-    ctx.fillText('CLICK OR SCROLL TO OPEN FULL BLOG & EDITOR →', PAGE_W / 2, ctaY + 37);
+    ctx.fillText('CLICK OR SCROLL TO ENTER FULL BLOG →', PAGE_W / 2, ctaY + 37);
 
     addHotspot(hotspots, {
       id: 'blog-enter-all',

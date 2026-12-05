@@ -8,6 +8,8 @@ import {
   Edit3,
   LayoutGrid,
   List,
+  Lock,
+  LogOut,
   Moon,
   PenSquare,
   Plus,
@@ -24,10 +26,13 @@ import { PostVisual } from './BlogVisuals';
 import BlogEditor from './BlogEditor';
 import {
   SUPABASE_SETUP_SQL,
+  adminSignIn,
+  adminSignOut,
   deleteCloudCategory,
   deleteCloudPost,
   fetchCloudCategories,
   fetchCloudPosts,
+  getAdminSession,
   getStorageConfig,
   isSupabaseConfigured,
   loadLocalCategories,
@@ -63,12 +68,21 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   const [editingPost, setEditingPost] = useState(null);
   const [closing, setClosing] = useState(false);
 
-  // Category Manager modal state
+  // Admin Authentication state (backed by Supabase Auth)
+  const [adminSession, setAdminSession] = useState(() => getAdminSession());
+  const isAdmin = Boolean(adminSession?.access_token);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState(owner.email || '');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Category Manager modal state (Admin only)
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatColor, setNewCatColor] = useState(CAT_COLORS[0]);
 
-  // Cloud DB & Media Settings modal state
+  // Cloud DB & Media Settings modal state (Admin only)
   const [dbModalOpen, setDbModalOpen] = useState(false);
   const [dbConfig, setDbConfig] = useState(() => getStorageConfig());
   const [dbStatus, setDbStatus] = useState('');
@@ -76,6 +90,35 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
 
   const scrollRef = useRef(null);
   const cloudConnected = isSupabaseConfigured(dbConfig);
+
+  const handleAdminLogin = async (e) => {
+    e.preventDefault();
+    if (loginLoading) return;
+    setLoginLoading(true);
+    setLoginError('');
+    try {
+      const session = await adminSignIn(loginEmail, loginPassword);
+      setAdminSession(session);
+      setLoginPassword('');
+      setLoginModalOpen(false);
+      syncFromCloud(false);
+    } catch (err) {
+      setLoginError(err.message || 'Login failed. Check your email and password.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    await adminSignOut();
+    setAdminSession(null);
+    setCatModalOpen(false);
+    setDbModalOpen(false);
+    if (view === 'editor') {
+      setEditingPost(null);
+      setView('index');
+    }
+  };
 
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
@@ -150,6 +193,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   const isCustomPost = activePost ? savedPosts.some((p) => p.id === activePost.id) : false;
 
   const handleSavePost = async (post) => {
+    if (!isAdmin) return;
     const exists = savedPosts.some((p) => p.id === post.id);
     const next = exists ? savedPosts.map((p) => (p.id === post.id ? post : p)) : [post, ...savedPosts];
     setSavedPosts(next);
@@ -175,6 +219,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   };
 
   const handleDeletePost = (postId) => {
+    if (!isAdmin) return;
     const next = savedPosts.filter((p) => p.id !== postId);
     setSavedPosts(next);
     saveLocalPosts(next);
@@ -185,6 +230,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
 
   const handleAddCategory = (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     const trimmed = newCatName.trim();
     if (!trimmed) return;
     if (categories.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) return;
@@ -201,6 +247,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   };
 
   const handleDeleteCategory = (cat) => {
+    if (!isAdmin) return;
     const next = categories.filter((c) => c.id !== cat.id);
     setCategories(next);
     saveLocalCategories(next);
@@ -213,6 +260,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
 
   const handleSaveDbConfig = async (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     saveStorageConfig(dbConfig);
     if (isSupabaseConfigured(dbConfig)) {
       await syncFromCloud(true);
@@ -234,6 +282,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   };
 
   const openEditor = (postToEdit = null) => {
+    if (!isAdmin) return;
     setEditingPost(postToEdit);
     setView('editor');
   };
@@ -247,7 +296,9 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (catModalOpen) {
+        if (loginModalOpen) {
+          setLoginModalOpen(false);
+        } else if (catModalOpen) {
           setCatModalOpen(false);
         } else if (dbModalOpen) {
           setDbModalOpen(false);
@@ -262,7 +313,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, closing, catModalOpen, dbModalOpen]);
+  }, [view, closing, loginModalOpen, catModalOpen, dbModalOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -343,28 +394,53 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
             {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
           </button>
 
-          <button
-            className="bento-ghost-btn"
-            onClick={() => setCatModalOpen(true)}
-            title="Manage Blog Categories"
-          >
-            <Tag size={14} />
-            <span className="hide-xs">Categories</span>
-          </button>
+          {isAdmin ? (
+            <>
+              <button
+                className="bento-ghost-btn"
+                onClick={() => setCatModalOpen(true)}
+                title="Manage Blog Categories"
+              >
+                <Tag size={14} />
+                <span className="hide-xs">Categories</span>
+              </button>
 
-          <button
-            className={`bento-ghost-btn ${cloudConnected ? 'is-connected' : ''}`}
-            onClick={() => setDbModalOpen(true)}
-            title="Configure Free Cloud Database & Image Storage"
-          >
-            <Database size={14} />
-            <span className="hide-xs">{cloudConnected ? 'Cloud DB' : 'Storage'}</span>
-          </button>
+              <button
+                className={`bento-ghost-btn ${cloudConnected ? 'is-connected' : ''}`}
+                onClick={() => setDbModalOpen(true)}
+                title="Configure Free Cloud Database & Image Storage"
+              >
+                <Database size={14} />
+                <span className="hide-xs">{cloudConnected ? 'Cloud DB' : 'Storage'}</span>
+              </button>
 
-          {view !== 'editor' && (
-            <button className="bento-write-btn" onClick={() => openEditor(null)}>
-              <PenSquare size={14} />
-              <span>Write Post</span>
+              {view !== 'editor' && (
+                <button className="bento-write-btn" onClick={() => openEditor(null)}>
+                  <PenSquare size={14} />
+                  <span>Write Post</span>
+                </button>
+              )}
+
+              <button
+                className="bento-icon-only-btn"
+                onClick={handleAdminLogout}
+                title={`Sign out (${adminSession?.email || 'Admin'})`}
+                aria-label="Sign out of Admin"
+              >
+                <LogOut size={14} />
+              </button>
+            </>
+          ) : (
+            <button
+              className="bento-icon-only-btn"
+              onClick={() => {
+                setLoginError('');
+                setLoginModalOpen(true);
+              }}
+              title="Admin Login"
+              aria-label="Admin Login"
+            >
+              <Lock size={14} />
             </button>
           )}
 
@@ -376,7 +452,7 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
       </header>
 
       <main className="bento-container">
-        {view === 'editor' && (
+        {view === 'editor' && isAdmin && (
           <BlogEditor
             initialPost={editingPost}
             categories={categories}
@@ -401,21 +477,23 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
                 <span>{activePost.date}</span>
               </div>
 
-              <div className="bento-article-tools">
-                <button className="bento-ghost-btn" onClick={() => openEditor(activePost)}>
-                  <Edit3 size={13} />
-                  <span>Edit</span>
-                </button>
-                {isCustomPost && !blog.posts.some((p) => p.id === activePost.id) && (
-                  <button
-                    className="bento-ghost-btn is-danger"
-                    onClick={() => handleDeletePost(activePost.id)}
-                  >
-                    <Trash2 size={13} />
-                    <span>Delete</span>
+              {isAdmin && (
+                <div className="bento-article-tools">
+                  <button className="bento-ghost-btn" onClick={() => openEditor(activePost)}>
+                    <Edit3 size={13} />
+                    <span>Edit</span>
                   </button>
-                )}
-              </div>
+                  {isCustomPost && !blog.posts.some((p) => p.id === activePost.id) && (
+                    <button
+                      className="bento-ghost-btn is-danger"
+                      onClick={() => handleDeletePost(activePost.id)}
+                    >
+                      <Trash2 size={13} />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <h1 className="bento-article-title">{activePost.title}</h1>
@@ -528,25 +606,29 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
                 );
               })}
 
-              <button
-                type="button"
-                className="bento-cat-pill bento-cat-add"
-                onClick={() => setCatModalOpen(true)}
-                title="Add or Manage Categories"
-              >
-                <Plus size={13} />
-                <span>Manage</span>
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="bento-cat-pill bento-cat-add"
+                  onClick={() => setCatModalOpen(true)}
+                  title="Add or Manage Categories"
+                >
+                  <Plus size={13} />
+                  <span>Manage</span>
+                </button>
+              )}
             </div>
 
             {/* Empty Filter State */}
             {paginatedPosts.length === 0 ? (
               <div className="bento-empty">
                 <p>No blog posts in “{selectedCategory}” yet.</p>
-                <button className="bento-write-btn" onClick={() => openEditor(null)}>
-                  <PenSquare size={14} />
-                  <span>Write the first post</span>
-                </button>
+                {isAdmin && (
+                  <button className="bento-write-btn" onClick={() => openEditor(null)}>
+                    <PenSquare size={14} />
+                    <span>Write the first post</span>
+                  </button>
+                )}
               </div>
             ) : layout === 'list' ? (
               /* Editorial List View */
@@ -748,8 +830,58 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
         )}
       </main>
 
-      {/* Category Manager Modal */}
-      {catModalOpen && (
+      {/* Admin Login Modal */}
+      {loginModalOpen && (
+        <div className="bento-modal-backdrop" onClick={() => !loginLoading && setLoginModalOpen(false)}>
+          <div className="bento-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="bento-modal-head">
+              <div>
+                <div className="editor-kicker">ADMIN ACCESS</div>
+                <h3>Sign In to Manage Blog</h3>
+              </div>
+              <button
+                className="bento-icon-only-btn"
+                onClick={() => !loginLoading && setLoginModalOpen(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="db-intro">
+              Sign in with your Supabase Auth admin account to write, edit, delete posts, manage categories, and configure storage.
+            </p>
+
+            <form className="db-form" onSubmit={handleAdminLogin}>
+              <input
+                type="email"
+                placeholder="Admin Email"
+                required
+                disabled={loginLoading}
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                required
+                disabled={loginLoading}
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+              />
+              {loginError && <div className="db-error-text">{loginError}</div>}
+              <div className="db-actions">
+                <button type="submit" className="bento-write-btn" disabled={loginLoading}>
+                  <Lock size={13} />
+                  <span>{loginLoading ? 'Signing in...' : 'Sign In'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Category Manager Modal (Admin Only) */}
+      {isAdmin && catModalOpen && (
         <div className="bento-modal-backdrop" onClick={() => setCatModalOpen(false)}>
           <div className="bento-modal" onClick={(e) => e.stopPropagation()}>
             <div className="bento-modal-head">
@@ -814,8 +946,8 @@ export default function BlogReader({ owner, blog, initialPostId, onClose }) {
         </div>
       )}
 
-      {/* Free Cloud Database & Image Storage Settings Modal */}
-      {dbModalOpen && (
+      {/* Free Cloud Database & Image Storage Settings Modal (Admin Only) */}
+      {isAdmin && dbModalOpen && (
         <div className="bento-modal-backdrop" onClick={() => setDbModalOpen(false)}>
           <div className="bento-modal bento-modal-wide" onClick={(e) => e.stopPropagation()}>
             <div className="bento-modal-head">

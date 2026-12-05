@@ -9,6 +9,7 @@
 const POSTS_KEY = 'dnk_portfolio_blog_posts_v1';
 const CATS_KEY = 'dnk_portfolio_blog_categories_v1';
 const CONFIG_KEY = 'dnk_portfolio_db_config_v1';
+const AUTH_KEY = 'dnk_portfolio_admin_session_v1';
 
 // Public client-side defaults (safe for browser & GitHub Pages — never put DB passwords or API secrets here)
 const DEFAULT_PUBLIC_CONFIG = {
@@ -55,25 +56,30 @@ alter table public.blog_categories enable row level security;
 
 drop policy if exists "Public read posts" on public.blog_posts;
 drop policy if exists "Public write posts" on public.blog_posts;
+drop policy if exists "Admin write posts" on public.blog_posts;
 create policy "Public read posts" on public.blog_posts for select using (true);
-create policy "Public write posts" on public.blog_posts for all using (true) with check (true);
+create policy "Admin write posts" on public.blog_posts
+  for all to authenticated using (true) with check (true);
 
 drop policy if exists "Public read cats" on public.blog_categories;
 drop policy if exists "Public write cats" on public.blog_categories;
+drop policy if exists "Admin write cats" on public.blog_categories;
 create policy "Public read cats" on public.blog_categories for select using (true);
-create policy "Public write cats" on public.blog_categories for all using (true) with check (true);
+create policy "Admin write cats" on public.blog_categories
+  for all to authenticated using (true) with check (true);
 
--- Create public Storage bucket for blog pictures + policies:
+-- Create public Storage bucket for blog pictures + admin-only upload policy:
 insert into storage.buckets (id, name, public)
 values ('blog-images', 'blog-images', true)
 on conflict (id) do nothing;
 
 drop policy if exists "Public view blog images" on storage.objects;
 drop policy if exists "Public upload blog images" on storage.objects;
+drop policy if exists "Admin upload blog images" on storage.objects;
 create policy "Public view blog images" on storage.objects
   for select using (bucket_id = 'blog-images');
-create policy "Public upload blog images" on storage.objects
-  for insert with check (bucket_id = 'blog-images');`;
+create policy "Admin upload blog images" on storage.objects
+  for insert to authenticated with check (bucket_id = 'blog-images');`;
 
 export function getStorageConfig() {
   let saved = {};
@@ -117,16 +123,124 @@ export function isSupabaseConfigured(cfg = getStorageConfig()) {
   return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 }
 
-function supabaseHeaders(cfg, extra = {}) {
+export function getAdminSession() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw);
+    if (!session || !session.access_token) return null;
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+function saveAdminSession(session) {
+  try {
+    if (session) {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(AUTH_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export async function adminSignIn(email, password) {
+  const cfg = getStorageConfig();
+  if (!isSupabaseConfigured(cfg)) {
+    throw new Error('Supabase URL and publishable key are not configured.');
+  }
+
+  const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: {
+      apikey: cfg.supabaseAnonKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.msg || 'Invalid email or password.');
+  }
+
+  const session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: Date.now() + (data.expires_in || 3600) * 1000 - 30000,
+    email: data.user?.email || email.trim(),
+  };
+  saveAdminSession(session);
+  return session;
+}
+
+export async function getValidAdminToken() {
+  const session = getAdminSession();
+  if (!session) return null;
+  if (session.expires_at && Date.now() < session.expires_at) {
+    return session.access_token;
+  }
+  if (!session.refresh_token) return session.access_token;
+
+  const cfg = getStorageConfig();
+  if (!isSupabaseConfigured(cfg)) return null;
+
+  try {
+    const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      saveAdminSession(null);
+      return null;
+    }
+    const refreshed = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || session.refresh_token,
+      expires_at: Date.now() + (data.expires_in || 3600) * 1000 - 30000,
+      email: data.user?.email || session.email,
+    };
+    saveAdminSession(refreshed);
+    return refreshed.access_token;
+  } catch {
+    return session.access_token;
+  }
+}
+
+export async function adminSignOut() {
+  const session = getAdminSession();
+  const cfg = getStorageConfig();
+  saveAdminSession(null);
+  if (session?.access_token && isSupabaseConfigured(cfg)) {
+    fetch(`${cfg.supabaseUrl}/auth/v1/logout`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    }).catch(() => {});
+  }
+}
+
+function supabaseHeaders(cfg, extra = {}, authToken = null) {
   const headers = {
     apikey: cfg.supabaseAnonKey,
     'Content-Type': 'application/json',
     Prefer: 'return=representation',
     ...extra,
   };
-  // Only send Authorization: Bearer when using a legacy JWT anon key (eyJ...)
-  // Newer sb_publishable_ keys authenticate via the apikey header directly.
-  if (cfg.supabaseAnonKey.startsWith('eyJ')) {
+  // Use authenticated admin JWT when writing, or legacy JWT anon key if present
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  } else if (cfg.supabaseAnonKey.startsWith('eyJ')) {
     headers.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
   }
   return headers;
@@ -220,12 +334,10 @@ export async function fetchCloudPosts() {
 export async function upsertCloudPost(post) {
   const cfg = getStorageConfig();
   if (!isSupabaseConfigured(cfg)) return null;
+  const token = await getValidAdminToken();
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/blog_posts?on_conflict=id`, {
     method: 'POST',
-    headers: {
-      ...supabaseHeaders(cfg),
-      Prefer: 'resolution=merge-duplicates,return=representation',
-    },
+    headers: supabaseHeaders(cfg, { Prefer: 'resolution=merge-duplicates,return=representation' }, token),
     body: JSON.stringify(toDbPost(post)),
   });
   if (!res.ok) throw new Error(`Supabase save post failed (${res.status})`);
@@ -235,9 +347,10 @@ export async function upsertCloudPost(post) {
 export async function deleteCloudPost(postId) {
   const cfg = getStorageConfig();
   if (!isSupabaseConfigured(cfg)) return null;
+  const token = await getValidAdminToken();
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/blog_posts?id=eq.${encodeURIComponent(postId)}`, {
     method: 'DELETE',
-    headers: supabaseHeaders(cfg),
+    headers: supabaseHeaders(cfg, {}, token),
   });
   if (!res.ok) throw new Error(`Supabase delete post failed (${res.status})`);
   return true;
@@ -256,12 +369,10 @@ export async function fetchCloudCategories() {
 export async function upsertCloudCategory(cat) {
   const cfg = getStorageConfig();
   if (!isSupabaseConfigured(cfg)) return null;
+  const token = await getValidAdminToken();
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/blog_categories?on_conflict=id`, {
     method: 'POST',
-    headers: {
-      ...supabaseHeaders(cfg),
-      Prefer: 'resolution=merge-duplicates,return=representation',
-    },
+    headers: supabaseHeaders(cfg, { Prefer: 'resolution=merge-duplicates,return=representation' }, token),
     body: JSON.stringify({ id: cat.id, name: cat.name, color: cat.color }),
   });
   if (!res.ok) throw new Error(`Supabase save category failed (${res.status})`);
@@ -271,9 +382,10 @@ export async function upsertCloudCategory(cat) {
 export async function deleteCloudCategory(catId) {
   const cfg = getStorageConfig();
   if (!isSupabaseConfigured(cfg)) return null;
+  const token = await getValidAdminToken();
   const res = await fetch(`${cfg.supabaseUrl}/rest/v1/blog_categories?id=eq.${encodeURIComponent(catId)}`, {
     method: 'DELETE',
-    headers: supabaseHeaders(cfg),
+    headers: supabaseHeaders(cfg, {}, token),
   });
   if (!res.ok) throw new Error(`Supabase delete category failed (${res.status})`);
   return true;
@@ -337,15 +449,18 @@ export async function uploadBlogImage(file) {
     }
   }
 
-  // 2. Supabase Storage (`blog-images` public bucket)
+  // 2. Supabase Storage (`blog-images` public bucket — uses authenticated admin token)
   if (isSupabaseConfigured(cfg)) {
+    const token = await getValidAdminToken();
     const safeName = `${Date.now()}-${(file.name || 'img.jpg').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     const uploadUrl = `${cfg.supabaseUrl}/storage/v1/object/blog-images/${safeName}`;
     const storageHeaders = {
       apikey: cfg.supabaseAnonKey,
       'Content-Type': 'image/jpeg',
     };
-    if (cfg.supabaseAnonKey.startsWith('eyJ')) {
+    if (token) {
+      storageHeaders.Authorization = `Bearer ${token}`;
+    } else if (cfg.supabaseAnonKey.startsWith('eyJ')) {
       storageHeaders.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
     }
     const res = await fetch(uploadUrl, {
