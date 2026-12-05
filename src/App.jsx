@@ -175,15 +175,24 @@ export default function App() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === 'false' || data.success === false) {
-        throw new Error(data.message || 'Delivery service unavailable');
+        const msg = data.message || '';
+        if (/activat/i.test(msg)) {
+          setContactError(
+            `One-time activation needed: FormSubmit sent an "Activate Form" link to ${recipient}. Open your inbox and click it once, then resend.`
+          );
+          return;
+        }
+        throw new Error(msg || 'Delivery service unavailable');
       }
 
       setContactOpen(false);
       setFormState({ name: '', email: '', message: '' });
       showToast(`Message sent to ${portfolioData.owner.name}! Thank you for reaching out.`);
-    } catch {
+    } catch (err) {
       setContactError(
-        `Could not send automatically right now. You can open your email app below to send directly to ${recipient}.`
+        err?.message && err.message !== 'Failed to fetch'
+          ? `${err.message} — or click "Open Email App" below.`
+          : `Could not send automatically right now. Click "Open Email App" below to send directly to ${recipient}.`
       );
     } finally {
       setSendingMsg(false);
